@@ -8,6 +8,7 @@ import Dropdown from '@/components/ui/Dropdown';
 import { Icon } from '@/components/ui/Icons';
 import Sidebar from '@/components/Sidebar';
 import NotesBell from '@/components/NotesBell';
+import AlarmBell from '@/components/AlarmBell';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import MonitoringPage from '@/components/MonitoringPage';
 import UploadPage from '@/components/UploadPage';
@@ -61,6 +62,7 @@ export default function AppShell({ session }) {
           <div className="top-right">
           <ThemeSwitcher />
           <NotesBell key={modKey} modul={modKey} label={m.short || m.label} />
+          <AlarmBell />
           <Dropdown
             align="right"
             renderTrigger={({ toggle }) => (

@@ -74,3 +74,13 @@ export function enrich(r) {
     diff, status_dl, tone,
   };
 }
+
+// deadline yang dipakai untuk status (sama dengan enrich): Deadline asli, atau Revisi DL jika USE_REVISI_FOR_STATUS = true
+export const deadlineBasis = (r) => (USE_REVISI_FOR_STATUS && r?.deadline_revisi ? r.deadline_revisi : r?.deadline) || null;
+
+// geser tanggal ISO (yyyy-mm-dd) sebanyak n hari (boleh negatif)
+export function addDaysISO(iso, n) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+}

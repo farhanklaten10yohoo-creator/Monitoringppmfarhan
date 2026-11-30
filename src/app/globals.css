@@ -723,3 +723,57 @@ html[data-theme="hijau"] {
   --danger: #c0463a; --danger-rgb: 192,70,58; --danger-bg: #f6e0da; --danger-bd: #dcb0a8; --danger-tx: #9a2f26;
   --warn: #e0b43e; --warn-rgb: 224,180,62;
 }
+
+
+/* ===================================================================
+   ALARM SPO URGENT (lonceng) - warna ikut tema lewat variabel
+   =================================================================== */
+.alarm-panel { width: 390px; }
+.alarm-btn.ringing svg { animation: alarmRing 1.8s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes alarmRing { 0%, 55%, 100% { rotate: 0deg; } 8% { rotate: 16deg; } 16% { rotate: -14deg; } 24% { rotate: 11deg; } 32% { rotate: -8deg; } 40% { rotate: 4deg; } }
+.alarm-badge { background: var(--danger); animation: alarmPulse 1.8s ease-out infinite; }
+@keyframes alarmPulse { 0% { box-shadow: 0 0 0 0 rgba(var(--danger-rgb), .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(var(--danger-rgb), 0); } }
+
+.alarm-item { display: flex; gap: 9px; align-items: flex-start; background: var(--b5); border-radius: 12px; padding: 9px 10px; border-left: 4px solid var(--b2); }
+.alarm-item.due.warn { border-left-color: var(--warn); background: rgba(var(--warn-rgb), .16); }
+.alarm-item.due.late { border-left-color: var(--danger); background: var(--danger-bg); }
+.alarm-item.wait { border-left-color: var(--b1); }
+.alarm-item.unknown { border-left-color: var(--muted); opacity: .85; }
+.alarm-item.done { border-left-color: var(--ok); opacity: .62; }
+.alarm-item.done .alarm-spo { text-decoration: line-through; }
+.alarm-ic { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--b3); color: var(--ink-soft); }
+.alarm-item.due.warn .alarm-ic { background: var(--warn); color: var(--warn-tx); }
+.alarm-item.due.late .alarm-ic { background: var(--danger); color: #fff; }
+.alarm-item.done .alarm-ic { background: var(--ok); color: #fff; }
+.alarm-body { flex: 1; min-width: 0; }
+.alarm-top { display: flex; align-items: center; gap: 6px; }
+.alarm-spo { font-size: 12.5px; color: var(--ink); }
+.alarm-h { font-size: 9.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--active-bg); color: var(--on-deep); }
+.alarm-name { font-size: 11px; color: var(--ink-soft); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alarm-meta { font-size: 10.5px; font-weight: 600; color: var(--ink-soft); margin-top: 3px; }
+.alarm-meta.late { color: var(--danger-tx); }
+.alarm-meta.warn { color: #8a5a00; }
+.alarm-note { font-size: 11px; margin-top: 4px; padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.6); color: var(--ink); word-break: break-word; }
+.alarm-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.note-check.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+.alarm-field-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); margin: 2px 4px 6px; }
+.h-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+.h-chip { padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--b4); color: var(--ink); border: 1px solid var(--b3); transition: background .2s, color .2s, transform .2s; }
+.h-chip:hover { background: var(--b3); transform: translateY(-1px); }
+.h-chip.on { background: var(--active-bg); border-color: var(--active-bg); color: var(--on-deep); }
+.h-custom { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding: 0 4px 0 10px; height: 30px; border-radius: 999px; border: 1px solid var(--b3); background: #fff; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.h-custom input { width: 52px; border: 0; outline: 0; background: transparent; font-size: 12px; font-weight: 700; color: var(--ink); text-align: center; }
+.alarm-preview { font-size: 12px; line-height: 1.55; padding: 10px 12px; border-radius: 12px; background: var(--b4); color: var(--ink); margin-bottom: 14px; }
+.alarm-preview.bad { background: var(--danger-bg); color: var(--danger-tx); }
+.spo-suggest { display: flex; flex-direction: column; gap: 2px; margin: -6px 0 14px; max-height: 190px; overflow-y: auto; padding: 4px; border-radius: 14px; background: #fff; border: 1px solid var(--b3); }
+.spo-sug { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 7px 10px; border-radius: 10px; font-size: 12px; color: var(--ink); transition: background .15s; }
+.spo-sug:hover { background: var(--b4); }
+.spo-sug span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); }
+.spo-sug small { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+
+.alarm-popup { max-width: 460px; }
+.alarm-popup .modal-head h3 { display: flex; align-items: center; gap: 8px; }
+.alarm-pop-ic { color: var(--danger); animation: alarmRing 1.8s ease-in-out 2; transform-origin: 50% 10%; }
+.alarm-pop-sub { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 12px; }
+.alarm-pop-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 16px; padding-right: 4px; }

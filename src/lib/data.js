@@ -79,3 +79,47 @@ export async function deleteNote(id) {
   const { error } = await supabase.from('catatan').delete().eq('id', id);
   if (error) throw error;
 }
+
+// ====== ALARM SPO URGENT (lonceng) ======
+const SPO_COLS = 'no_spo,nama_order,deadline,deadline_revisi,oplah,kirim';
+const likeEscape = (v) => String(v).replace(/[\\%_]/g, (c) => `\\${c}`);
+
+export async function listAlarms() {
+  const { data, error } = await supabase.from('alarm_spo').select('*').order('created_at', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+// satu SPO = satu alarm; menyimpan ulang akan memperbarui H- dan mengaktifkan kembali
+export async function addAlarm({ no_spo, h_minus, catatan }) {
+  const row = { no_spo, h_minus, catatan: catatan || null, selesai: false, updated_at: new Date().toISOString() };
+  const { data, error } = await supabase.from('alarm_spo').upsert(row, { onConflict: 'no_spo' }).select().single();
+  if (error) throw error;
+  return data;
+}
+export async function setAlarmDone(id, selesai) {
+  const { error } = await supabase.from('alarm_spo').update({ selesai, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) throw error;
+}
+export async function deleteAlarm(id) {
+  const { error } = await supabase.from('alarm_spo').delete().eq('id', id);
+  if (error) throw error;
+}
+// info SPO (deadline dll) untuk daftar alarm -> { [no_spo]: baris }
+export async function getSpoInfo(nos) {
+  if (!nos.length) return {};
+  const { data, error } = await supabase.from('monitoring_orders').select(SPO_COLS).in('no_spo', nos);
+  if (error) throw error;
+  return Object.fromEntries(data.map((r) => [r.no_spo, r]));
+}
+// saran SPO saat mengetik di form alarm
+export async function searchSpo(q) {
+  const { data, error } = await supabase.from('monitoring_orders').select(SPO_COLS).ilike('no_spo', `%${likeEscape(q)}%`).order('deadline', { ascending: false }).limit(6);
+  if (error) throw error;
+  return data;
+}
+// cocokkan No SPO persis (tanpa memperhatikan huruf besar/kecil)
+export async function findSpoExact(no) {
+  const { data, error } = await supabase.from('monitoring_orders').select(SPO_COLS).ilike('no_spo', likeEscape(no)).limit(1);
+  if (error) throw error;
+  return data[0] || null;
+}

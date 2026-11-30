@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, Check, Pencil, Trash2, X } from 'lucide-react';
+import { NotebookPen, Check, Pencil, Trash2, X } from 'lucide-react';
 import SaveButton from '@/components/ui/SaveButton';
 import { AnimatePresence, motion } from 'motion/react';
 import Dropdown from '@/components/ui/Dropdown';
@@ -64,7 +64,7 @@ export default function NotesBell({ modul = 'order', label = '' }) {
         panelClass="notes-panel"
         renderTrigger={({ open, toggle: tg }) => (
           <button className={`bell-btn ${open ? 'open' : ''}`} onClick={tg} aria-label="Catatan" title="Catatan">
-            <Bell size={22} strokeWidth={1.6} />
+            <NotebookPen size={22} strokeWidth={1.6} />
             {active > 0 && <motion.span key={active} className="bell-badge" initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 16 }}>{active > 99 ? '99+' : active}</motion.span>}
           </button>
         )}
