@@ -1,10 +1,10 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BellRing, Check, Plus, Trash2, X, CalendarClock, TriangleAlert } from 'lucide-react';
+import { BellRing, Check, Plus, Trash2, X, CalendarClock, TriangleAlert, Send, Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Dropdown from '@/components/ui/Dropdown';
 import SaveButton from '@/components/ui/SaveButton';
-import { listAlarms, addAlarm, setAlarmDone, deleteAlarm, getSpoInfo, searchSpo, findSpoExact } from '@/lib/data';
+import { listAlarms, addAlarm, setAlarmDone, deleteAlarm, getSpoInfo, searchSpo, findSpoExact, notifyTelegram } from '@/lib/data';
 import { todayISO, diffDays, deadlineBasis, addDaysISO, fmtLong } from '@/lib/utils';
 
 const H_PRESETS = [0, 1, 3, 7, 14];
@@ -41,6 +41,7 @@ export default function AlarmBell() {
   const [err, setErr] = useState('');
   const [today, setToday] = useState(todayISO());
   const [popup, setPopup] = useState(false);
+  const [tg, setTg] = useState({ busy: false, msg: '', ok: true });
 
   // form tambah alarm
   const [showForm, setShowForm] = useState(false);
@@ -132,6 +133,18 @@ export default function AlarmBell() {
     try { await deleteAlarm(a.id); } catch (e) { setErr(friendlyErr(e)); load(); }
   }
 
+  // kirim ringkasan ke Telegram sekarang / pesan tes
+  async function sendTg(test) {
+    setTg({ busy: true, msg: '', ok: true });
+    try {
+      const r = await notifyTelegram({ test });
+      if (alive.current) setTg({ busy: false, msg: r.message || 'Terkirim.', ok: true });
+      if (!test) load();
+    } catch (e) {
+      if (alive.current) setTg({ busy: false, msg: e.message || 'Gagal mengirim ke Telegram.', ok: false });
+    }
+  }
+
   // pratinjau di form
   const basis = picked ? deadlineBasis(picked) : null;
   const preview = picked
@@ -191,6 +204,14 @@ export default function AlarmBell() {
                 ))}
               </AnimatePresence>
             </div>
+
+            <div className="alarm-foot">
+              <button className="alarm-tg" onClick={() => sendTg(false)} disabled={tg.busy} title="Kirim alarm yang sedang aktif ke Telegram sekarang">
+                {tg.busy ? <Loader2 size={13} className="lg-spin" /> : <Send size={13} />} Kirim ke Telegram
+              </button>
+              <button className="alarm-tg ghost" onClick={() => sendTg(true)} disabled={tg.busy} title="Kirim pesan tes untuk memastikan Telegram tersambung">Tes</button>
+            </div>
+            {tg.msg && <div className={`msg ${tg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8, marginBottom: 0 }}>{tg.msg}</div>}
           </div>
         )}
       </Dropdown>

@@ -1,0 +1,23 @@
+import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+import { runAlarmDigest, sendTest } from '@/lib/alarmNotify';
+
+export const dynamic = 'force-dynamic';
+
+// Dipanggil dari tombol di aplikasi. Hanya user yang sedang login (token Supabase valid) yang boleh.
+export async function POST(request) {
+  const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const { data, error } = await anon.auth.getUser(token);
+  if (error || !data?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const body = await request.json().catch(() => ({}));
+  try {
+    if (body.test) { await sendTest(); return NextResponse.json({ sent: 0, message: 'Pesan tes terkirim ke Telegram.' }); }
+    return NextResponse.json(await runAlarmDigest({ force: true }));
+  } catch (e) {
+    return NextResponse.json({ error: e.message }, { status: 500 });
+  }
+}

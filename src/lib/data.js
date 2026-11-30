@@ -123,3 +123,18 @@ export async function findSpoExact(no) {
   if (error) throw error;
   return data[0] || null;
 }
+
+// kirim ringkasan alarm ke Telegram sekarang (atau pesan tes) lewat route server
+export async function notifyTelegram({ test = false } = {}) {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Sesi login habis, silakan login ulang.');
+  const res = await fetch('/api/alarm/notify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ test }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.error || 'Gagal mengirim ke Telegram.');
+  return j;
+}
