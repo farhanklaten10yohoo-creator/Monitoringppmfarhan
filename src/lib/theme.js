@@ -10,6 +10,7 @@ export const THEMES = [
   { key: 'biru', label: 'Biru Langit', swatch: ['#78C6FF', '#9DD7FF', '#BCE7FF', '#EAF7FF'] },
   { key: 'navy', label: 'Navy Malam', swatch: ['#06141B', '#253745', '#4A5C6A', '#9BA8AB'] },
   { key: 'rose', label: 'Rose & Teal', swatch: ['#F7CBCA', '#B0D7D8', '#D5E5E5', '#5D6B6B'] },
+  { key: 'hijau', label: 'Hijau Hutan', swatch: ['#0F2A1D', '#375534', '#6B9071', '#AEC3B0'] },
 ];
 
 export const DEFAULT_THEME = 'biru';

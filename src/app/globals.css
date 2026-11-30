@@ -699,3 +699,27 @@ body .choice.bad,body .chip-status.bad { color: var(--danger); }
 
 /* toggle .seg (AMAN/KURANG): pil aktif masuk ke dalam kapsul, tidak ada tepi putih yang pecah */
 .seg { padding: 3px; gap: 2px; background: var(--b6); box-shadow: inset 0 0 0 1px rgba(var(--sh-rgb), .18); }
+
+
+/* ===================================================================
+   TEMA 4: HIJAU HUTAN  (#0F2A1D #375534 #6B9071 #AEC3B0 #E3EED4)
+   Chrome (sidebar/filter) hijau tua, area kerja krem-hijau terang
+   =================================================================== */
+html[data-theme="hijau"] {
+  --b1: #6b9071; --b2: #aec3b0; --b3: #c9d9c6; --b4: #d6e4cd; --b5: #e3eed4; --b6: #f1f6e9;
+  --blue-deep: #375534; --blue-deeper: #0f2a1d; --on-deep: #e3eed4;
+  --active-bg: #6b9071; --active-hover: #5d8264;
+  --ink: #10281c; --ink-soft: #3e5a45; --muted: #6f8a74;
+  --panel: #e3eed4; --sel-bg: #aec3b0; --divider: rgba(15,42,29,.3);
+  --grad: linear-gradient(180deg, #0f2a1d 0%, #1f4130 52%, #375534 100%);
+  --chrome-text: #e3eed4; --ghost-fill: rgba(255,255,255,.1);
+  --fb-from: #1d3a29; --fb-to: #375534; --fb-text: #e3eed4;
+  --btn-from: #375534; --btn-to: #5a8160; --btn-text: #f1f6e9;
+  --chip-from: #4a6e4d; --chip-to: #5a8160; --chip-text: #f1f6e9;
+  --sh-rgb: 15,42,29; --glow-rgb: 174,195,176; --ov-rgb: 8,24,16;
+  --sw-off-bg: rgba(255,255,255,.12); --sw-off-bd: rgba(255,255,255,.34); --sw-on: #8db594; --sw-knob: #f1f6e9;
+  /* hijau "berhasil" dibuat lebih terang/cerah supaya beda dari hijau tema */
+  --ok: #1f8f4e; --ok-2: #38a866; --ok-deep: #17703c; --ok-rgb: 31,143,78; --ok-bg: #d4efdd;
+  --danger: #c0463a; --danger-rgb: 192,70,58; --danger-bg: #f6e0da; --danger-bd: #dcb0a8; --danger-tx: #9a2f26;
+  --warn: #e0b43e; --warn-rgb: 224,180,62;
+}
