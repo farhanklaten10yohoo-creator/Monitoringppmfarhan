@@ -1,3 +1,5 @@
+-- USANG: sudah tidak sama dengan database asli (mis. kolom no_sp/no_memo). Pakai tables/, functions/, views/ (lihat README.md).
+
 -- Jalankan di Supabase > SQL Editor
 
 create table if not exists sumda_rows (

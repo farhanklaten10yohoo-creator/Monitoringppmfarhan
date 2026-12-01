@@ -1,14 +1,15 @@
 'use client';
 import './spo.css';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, CloudDownload, Plus, Trash2, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronDown, CloudDownload, Pencil, Plus, Trash2, X } from 'lucide-react';
 import DataTable from '@/components/ui/DataTable';
 import SaveButton from '@/components/ui/SaveButton';
 import { getLastUpdate } from '@/lib/data';
-import { fmtUpdate } from '@/lib/utils';
+import { fmtNum, fmtUpdate } from '@/lib/utils';
 import { parseSpoExcel } from '@/lib/spoExcel';
 import {
-  addBp, deleteBp, friendlyError, listBpBySpo, listFileBySpo, listKertasBySpo,
+  addBp, deleteBp, deleteManualStock, friendlyError, listAvailableRolls, listBpBySpo,
+  listFileBySpo, listKertasBySpo, listManualStock, matchRollStock, saveManualStock,
   setBpStatus, setBpTidakButuh, uploadSpoRecords,
 } from '@/lib/spo';
 import { StatusText } from './SpoBits';
@@ -238,7 +239,7 @@ export function BpListModal({ row, onClose, onChanged }) {
 /* ============ UPLOAD FILE ============ */
 const UPLOADS = {
   spo_data: { title: 'Upload Data SPO', note: 'Baris dengan No. SPO tidak lengkap (mis. "OL", "EKS") otomatis diabaikan.' },
-  spo_stock: { title: 'Upload Stock Kertas', note: 'Seluruh data stock lama akan DIGANTI dengan isi file ini.' },
+  spo_stock: { title: 'Upload Stock Kertas', note: 'Seluruh data stock lama akan DIGANTI dengan isi file ini (kode bahan manual tetap dipertahankan bila belum ada di file).' },
   spo_file: { title: 'Upload Data File (Artwork)', note: 'Baris dengan no_spo tidak lengkap otomatis diabaikan. File besar bisa memakan waktu.' },
 };
 
@@ -314,6 +315,229 @@ export function SpoUploadModal({ kind, onClose, onDone }) {
           <button className={msg.type === 'ok' ? 'btn-soft' : 'btn-cancel'} onClick={close} disabled={saveStatus === 'saving'}>{msg.type === 'ok' ? 'Tutup' : 'Batal'}</button>
           <SaveButton className="btn-green" status={saveStatus} onClick={upload}>Upload</SaveButton>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============ TAMBAH KODE BAHAN MANUAL (MONITORING KERTAS) ============ */
+export function SpoStockAddModal({ initialKode = '', missingKodes = [], existingMap = {}, onClose, onSaved }) {
+  const [kode, setKode] = useState(initialKode);
+  const [nama, setNama] = useState(() => (initialKode ? existingMap[initialKode]?.nama_kertas || '' : ''));
+  const [showSugg, setShowSugg] = useState(false);
+  const [rolls, setRolls] = useState([]);
+  const [manualRows, setManualRows] = useState([]);
+  const [showManual, setShowManual] = useState(false);
+  const [saveStatus, setSaveStatus] = useState('idle');
+  const [err, setErr] = useState('');
+  const kodeRef = useRef(null);
+  const namaRef = useRef(null);
+
+  const loadManual = useCallback(async () => {
+    try { setManualRows(await listManualStock()); } catch { /* abaikan */ }
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    listAvailableRolls().then((d) => alive && setRolls(d)).catch(() => {});
+    loadManual();
+    return () => { alive = false; };
+  }, [loadManual]);
+
+  useEffect(() => {
+    if (initialKode) namaRef.current?.focus();
+    else kodeRef.current?.focus();
+  }, [initialKode]);
+
+  const trimmedKode = kode.trim();
+  const exist = trimmedKode ? existingMap[trimmedKode] : null;
+  const missMatch = useMemo(
+    () => (trimmedKode ? missingKodes.find((x) => x.kode_bahan === trimmedKode) || null : null),
+    [trimmedKode, missingKodes],
+  );
+
+  const sugg = useMemo(() => {
+    if (!missingKodes.length) return [];
+    const q = trimmedKode.toLowerCase();
+    if (!q) return missingKodes.slice(0, 6);
+    if (missMatch) return [];
+    return missingKodes.filter((x) => `${x.kode_bahan} ${x.sampleOrder}`.toLowerCase().includes(q)).slice(0, 8);
+  }, [missingKodes, trimmedKode, missMatch]);
+
+  const rollCheck = useMemo(() => (nama.trim() ? matchRollStock(nama, rolls) : null), [nama, rolls]);
+
+  const close = () => { if (saveStatus === 'saving') return; onClose(); };
+
+  function pickKode(k) {
+    setKode(k);
+    setShowSugg(false);
+    setErr('');
+    if (!nama.trim() && existingMap[k]?.nama_kertas) setNama(existingMap[k].nama_kertas);
+    window.setTimeout(() => namaRef.current?.focus(), 0);
+  }
+
+  async function save() {
+    if (!trimmedKode) return setErr('Kode bahan wajib diisi.');
+    if (!nama.trim()) return setErr('Nama kertas wajib diisi.');
+    setSaveStatus('saving'); setErr('');
+    try {
+      await saveManualStock({ kode_bahan: trimmedKode, nama_bahan: nama.trim() });
+      await onSaved();
+      setSaveStatus('success');
+      closeAfter(onClose);
+    } catch (e) {
+      setErr(friendlyError(e));
+      setSaveStatus('idle');
+    }
+  }
+
+  async function removeManual(m) {
+    if (!window.confirm(`Hapus kode bahan manual "${m.kode_bahan}" (${m.nama_bahan})?`)) return;
+    setErr('');
+    try {
+      await deleteManualStock(m.kode_bahan);
+      await loadManual();
+      await onSaved();
+    } catch (e) { setErr(friendlyError(e)); }
+  }
+
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <div className="modal wide">
+        <div className="modal-head">
+          <h3>TAMBAH KODE BAHAN</h3>
+          <button className="x-btn" onClick={close} disabled={saveStatus === 'saving'} aria-label="Tutup"><X size={20} /></button>
+        </div>
+        <div className="modal-sub">
+          Masukkan kode bahan &amp; nama kertas yang stoknya 0 (belum ada di file upload Monitoring Kertas) agar nama terisi dan pengecekan stock roll berjalan.
+        </div>
+
+        <label className="m-label" htmlFor="spo-kode-input">Kode Bahan</label>
+        <input
+          ref={kodeRef}
+          id="spo-kode-input"
+          className="field"
+          placeholder="Contoh: 120-01-02-0369"
+          value={kode}
+          disabled={saveStatus === 'saving'}
+          onFocus={() => setShowSugg(true)}
+          onBlur={() => setShowSugg(false)}
+          onChange={(e) => { setKode(e.target.value); setShowSugg(true); if (err) setErr(''); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setShowSugg(false); namaRef.current?.focus(); } }}
+        />
+
+        {showSugg && sugg.length > 0 && (
+          <div className="spo-suggest">
+            {sugg.map((item) => (
+              <button
+                key={item.kode_bahan}
+                type="button"
+                className="spo-sug"
+                onMouseDown={(e) => { e.preventDefault(); pickKode(item.kode_bahan); }}
+              >
+                <b>{item.kode_bahan}</b>
+                <span>{item.sampleOrder || 'Nama kertas belum ada'}</span>
+                <small>{item.count} baris</small>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {missMatch && (
+          <div className="hint ok">Kode ditemukan di Monitoring Kertas ({missMatch.count} baris belum memiliki nama kertas).</div>
+        )}
+        {!missMatch && exist?.nama_kertas && (
+          <div className="hint">
+            Kode ini sudah ada di data stock (Stock: {fmtNum(exist.stock ?? 0)}). Menyimpan hanya akan memperbarui Nama Kertas tanpa mengubah angka stock.
+          </div>
+        )}
+
+        <label className="m-label" htmlFor="spo-nama-input">Nama Kertas</label>
+        <input
+          ref={namaRef}
+          id="spo-nama-input"
+          className="field"
+          placeholder="Contoh: Art Carton 190 gr GCA 88 x 100"
+          value={nama}
+          disabled={saveStatus === 'saving'}
+          onChange={(e) => { setNama(e.target.value); if (err) setErr(''); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } }}
+        />
+
+        {rollCheck && (
+          rollCheck.matches.length > 0 ? (
+            <div className="stock-preview ok">
+              <b>Cocok dengan stock roll:</b> {rollCheck.matches[0].nama_bahan} (Stock: {fmtNum(rollCheck.matches[0].aktual)})
+              {rollCheck.matches.length > 1 ? ` +${rollCheck.matches.length - 1} roll lainnya` : ''} — status akan otomatis menjadi <b>STOCK ROLL AMAN</b>.
+            </div>
+          ) : rollCheck.parsed.jenis && rollCheck.parsed.gsm !== null && rollCheck.parsed.dim1 !== null ? (
+            <div className="stock-preview">
+              Terbaca: jenis <b>{rollCheck.parsed.jenis}</b> &middot; <b>{rollCheck.parsed.gsm} gr</b> &middot; ukuran <b>{rollCheck.parsed.dim1} &times; {rollCheck.parsed.dim2}</b>. Belum ada stock roll yang cocok saat ini (status tetap KURANG).
+            </div>
+          ) : (
+            <div className="stock-preview warn">
+              Tips: akhiri nama kertas dengan gramatur &amp; ukuran (mis. <b>CD 45 gr Adiprima 61 x 84</b> atau <b>Art Carton 190 gr GCA 88 x 100</b>) agar sistem bisa mencocokkan otomatis dengan stock roll.
+            </div>
+          )
+        )}
+
+        {err && <div className="msg err">{err}</div>}
+
+        <div className="modal-actions">
+          <button className="btn-cancel" onClick={close} disabled={saveStatus === 'saving'}>Batal</button>
+          <SaveButton className="btn-green" status={saveStatus} onClick={save}>Simpan</SaveButton>
+        </div>
+
+        {manualRows.length > 0 && (
+          <div className="manual-wrap">
+            <button
+              type="button"
+              className={`manual-toggle ${showManual ? 'open' : ''}`}
+              onClick={() => setShowManual((v) => !v)}
+            >
+              <span>Kode Bahan Manual Tersimpan ({manualRows.length})</span>
+              <ChevronDown size={15} />
+            </button>
+            {showManual && (
+              <div className="manual-list">
+                {manualRows.map((m) => (
+                  <div key={m.kode_bahan} className="manual-item">
+                    <div className="manual-info">
+                      <b>{m.kode_bahan}</b>
+                      <span title={m.nama_bahan}>{m.nama_bahan}</span>
+                    </div>
+                    <div className="row-actions">
+                      <button
+                        type="button"
+                        className="row-act"
+                        title="Edit"
+                        aria-label="Edit"
+                        onClick={() => {
+                          setKode(m.kode_bahan);
+                          setNama(m.nama_bahan || '');
+                          setShowSugg(false);
+                          setErr('');
+                          window.setTimeout(() => namaRef.current?.focus(), 0);
+                        }}
+                      >
+                        <Pencil size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        className="row-act del"
+                        title="Hapus"
+                        aria-label="Hapus"
+                        onClick={() => removeManual(m)}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

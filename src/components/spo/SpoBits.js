@@ -56,8 +56,8 @@ export function SpoStatCard({ tone, title, sub, count, unit = 'SPO', Icon, activ
   );
 }
 
-/** Bar filter yang sama di semua halaman SPO. row2Extra = filter tambahan khusus halaman. */
-export function SpoFilterBar({ f, set, onReset, pemesanOpts, columns, cols, toggleCol, onUpload, row2Extra }) {
+/** Bar filter yang sama di semua halaman SPO. row1Extra / row2Extra = kontrol tambahan khusus halaman. */
+export function SpoFilterBar({ f, set, onReset, pemesanOpts, columns, cols, toggleCol, onUpload, row1Extra, row2Extra }) {
   const periodActive = !!(f.from || f.to);
   const resetBtn = <button className="reset" onClick={onReset}><RefreshCw size={14} /> RESET FILTER</button>;
   return (
@@ -83,6 +83,7 @@ export function SpoFilterBar({ f, set, onReset, pemesanOpts, columns, cols, togg
               </div>
             )}
           </Dropdown>
+          {row1Extra}
           {onUpload ? (
             <button className="btn-green" onClick={onUpload}><Plus size={15} /> UPLOAD DATA</button>
           ) : resetBtn}

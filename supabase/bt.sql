@@ -1,3 +1,5 @@
+-- USANG: digantikan oleh tables/bt_*.sql, functions/bt_*.sql, dan views/bt_monitoring.sql (snapshot dari database asli).
+
 -- =====================================================================
 --  MODUL MONITORING BAHAN TITIP (BT)  -  jalankan di Supabase > SQL Editor
 --  Prasyarat: schema.sql (view monitoring_orders) sudah dijalankan.
