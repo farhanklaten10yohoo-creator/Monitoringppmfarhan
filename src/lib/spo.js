@@ -33,6 +33,18 @@ export const listFileBySpo = (no_spo) => bySpo('spo_file_lines', no_spo, 'pekerj
 export const listKertasBySpo = (no_spo) => bySpo('spo_kertas', no_spo, 'pekerjaan');
 export const listBpBySpo = (no_spo) => bySpo('spo_bp', no_spo, 'created_at');
 
+// rincian satu SPO untuk kartu info di Dashboard: baris file, baris kertas, bahan penunjang, dan flag "tidak butuh BP"
+export async function getSpoDetail(no_spo) {
+  const [file, kertas, bp, meta] = await Promise.all([
+    listFileBySpo(no_spo),
+    listKertasBySpo(no_spo),
+    listBpBySpo(no_spo),
+    supabase.from('spo_bp_meta').select('tidak_butuh').eq('no_spo', no_spo).maybeSingle(),
+  ]);
+  if (meta.error) throw meta.error;
+  return { file, kertas, bp, bpTidakButuh: !!meta.data?.tidak_butuh };
+}
+
 // ---------- UPLOAD ----------
 const UPSERT = {
   spo_data: { table: 'spo_data', conflict: 'no_sp,no_subspo,kode_bahan' },

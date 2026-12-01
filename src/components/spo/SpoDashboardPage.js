@@ -7,6 +7,7 @@ import { usePersistedState } from '@/lib/usePersistedState';
 import { commonFilter, friendlyError, listSpoDashboard, uniqueSorted } from '@/lib/spo';
 import { BASE_COLS, SpoFilterBar, SpoStatCard, StatusEye, StatusText } from './SpoBits';
 import { SpoPreviewModal, SpoUploadModal } from './SpoModals';
+import SpoInfoCard from './SpoInfoCard';
 
 const EMPTY = { q: '', pemesan: '', area: '', from: '', to: '', status: '' };
 const KEYS = [...BASE_COLS.map((c) => c.key), 'status_file', 'status_kertas', 'status_bp', 'critical_point', 'status_total'];
@@ -40,6 +41,8 @@ export default function SpoDashboardPage() {
     return base.filter((r) => r.status_total === (f.status === 'complete' ? 'COMPLETE' : 'INCOMPLETE'));
   }, [base, f.status]);
 
+  const selectedRow = useMemo(() => rows.find((r) => r.no_spo === selected) || null, [rows, selected]);
+
   const open = (kind, r) => setPreview({ kind, no_spo: r.no_spo });
   const all = [
     ...BASE_COLS,
@@ -62,6 +65,7 @@ export default function SpoDashboardPage() {
           active={f.status === 'complete'} onClick={() => toggleStatus('complete')} loading={initialLoading} />
         <SpoStatCard tone="red" title="TOTAL SPO INCOMPLETE" sub="Total SPO yang masih kurang" count={base.length - nComplete} Icon={CircleAlert}
           active={f.status === 'incomplete'} onClick={() => toggleStatus('incomplete')} loading={initialLoading} />
+        <SpoInfoCard key={selectedRow?.no_spo || 'none'} row={selectedRow} onClose={() => setSelected('')} />
       </div>
 
       <DataTable sizeKey="spo.dash" columns={visible} rows={filtered} loading={loading} error={error}
