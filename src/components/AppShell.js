@@ -19,6 +19,10 @@ import SpoDashboardPage from '@/components/spo/SpoDashboardPage';
 import SpoFilePage from '@/components/spo/SpoFilePage';
 import SpoKertasPage from '@/components/spo/SpoKertasPage';
 import SpoBpCpPage from '@/components/spo/SpoBpCpPage';
+import WipDashboardPage from '@/components/wip/WipDashboardPage';
+import WipBmPage from '@/components/wip/WipBmPage';
+import WipUrgentPage from '@/components/wip/WipUrgentPage';
+import WipUploadPage from '@/components/wip/WipUploadPage';
 
 export default function AppShell({ session }) {
   const [modKey, setModKey] = useState('order');
@@ -92,6 +96,8 @@ export default function AppShell({ session }) {
             <div className="wip-note">{m.label}<br /><small>Dalam pengembangan</small></div>
           ) : modKey === 'spo' ? (
             sub === 'spo-file' ? <SpoFilePage /> : sub === 'spo-kertas' ? <SpoKertasPage /> : sub === 'spo-bpcp' ? <SpoBpCpPage /> : <SpoDashboardPage />
+          ) : modKey === 'wip' ? (
+            sub === 'wip-bm' ? <WipBmPage /> : sub === 'wip-urgent' ? <WipUrgentPage /> : sub === 'wip-upload' ? <WipUploadPage /> : <WipDashboardPage />
           ) : modKey === 'titip' ? (
             sub === 'bt-master' ? <BtMasterPage /> : sub === 'bt-input' ? <BtInputPage /> : <BtMonitoringPage />
           ) : sub === 'monitoring' ? (

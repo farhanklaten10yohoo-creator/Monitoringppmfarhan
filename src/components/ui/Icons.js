@@ -1,4 +1,4 @@
-import { Package, Cog, Warehouse, FileSpreadsheet, Workflow, FilePlus, PackagePlus, ClipboardCheck, LayoutDashboard, FileInput, Files, ListChecks } from 'lucide-react';
+import { Package, Cog, Warehouse, FileSpreadsheet, Workflow, FilePlus, PackagePlus, ClipboardCheck, LayoutDashboard, FileInput, Files, ListChecks, Flame } from 'lucide-react';
 
 export const MonitorPulse = ({ size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -18,7 +18,7 @@ export const BurgerIcon = ({ size = 22 }) => (
 export const ICONS = {
   monitor: MonitorPulse, stock: Package, wip: Cog, titip: Warehouse,
   file: FileSpreadsheet, flow: Workflow, filePlus: FilePlus, boxIn: PackagePlus,
-  spo: ClipboardCheck, dash: LayoutDashboard, fileIn: FileInput, kertas: Files, bpcp: ListChecks,
+  spo: ClipboardCheck, dash: LayoutDashboard, fileIn: FileInput, kertas: Files, bpcp: ListChecks, urgent: Flame,
 };
 export const Icon = ({ name, size = 18 }) => {
   const C = ICONS[name] || MonitorPulse;

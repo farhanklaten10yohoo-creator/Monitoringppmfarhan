@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, RefreshCw, ChevronDown, CircleX, CircleAlert, CircleCheck, Pencil, EyeOff, X, Trash2, RefreshCcw, Package, ArrowUp, ArrowDown, ArrowUpDown, FileSpreadsheet } from 'lucide-react';
 import SwitchToggle from '@/components/ui/SwitchToggle';
-import { loadMonitoringData, deleteProgress } from '@/lib/data';
+import { loadMonitoringData, deleteProgress, getOrderExtraInfo } from '@/lib/data';
 import { enrich, fmtDate, fmtNum, fmtUpdate, todayISO } from '@/lib/utils';
 import { exportToExcel } from '@/lib/exportExcel';
 import { useSmoothScroll } from '@/lib/useSmoothScroll';
@@ -61,7 +61,9 @@ function StatCard({ tone, title, sub, count, Icon, active, onClick, loading }) {
   );
 }
 
-function InfoCard({ row, onClose, onDelete }) {
+const SPO_OK = new Set(['AMAN', 'CUKUP']);
+
+function InfoCard({ row, extra, extraLoading, onClose, onDelete }) {
   if (!row) {
     return <div className="info-card empty">Klik salah satu baris SPO di tabel untuk melihat informasinya di sini</div>;
   }
@@ -72,26 +74,54 @@ function InfoCard({ row, onClose, onDelete }) {
     ['KL Oplah', row.kl_oplah],
     ['Sisa Stock', row.sisa_stok],
   ];
+  const spo = extra?.spo;
+  const spoItems = [
+    ['File', spo?.status_file],
+    ['Bahan Kertas', spo?.status_kertas],
+    ['Bahan Penunjang', spo?.status_bp],
+  ];
+  const btKategori = extra?.btKategori || [];
   return (
     <div className="info-card">
       <div className="info-top">
         <div className="info-id">
-          <div className="info-spo">{row.no_spo}</div>
+          <div className="info-spo-row">
+            <div className="info-spo">{row.no_spo}</div>
+            <span className={`info-prog-hl ${row.progress ? '' : 'empty'}`} title={row.progress || 'Belum ada progres'}>
+              {row.progress || 'Belum ada progres'}
+            </span>
+          </div>
           <div className="info-name" title={row.nama_order}>{row.nama_order}</div>
         </div>
         <div className="info-oplah"><small>OPLAH</small><b>{fmtNum(row.oplah ?? 0)}</b></div>
         <button className="info-x" onClick={onClose} aria-label="Tutup info"><X size={14} /></button>
       </div>
-      <div className="info-stats">
+      <div className="info-stats dyn">
         {stats.map(([label, v]) => (
           <div key={label}><small>{label}</small><b>{fmtNum(v ?? 0)}</b></div>
         ))}
+        {spoItems.map(([label, val]) => {
+          const text = extraLoading ? '…' : (val || '-');
+          const cls = val ? (SPO_OK.has(val) ? 'ok' : 'bad') : 'muted';
+          return (
+            <div key={label}>
+              <small>{label}</small>
+              <b className={cls}>{text}</b>
+            </div>
+          );
+        })}
       </div>
-      <div className="info-foot">
-        {row.status_dl && <span className={`st ${row.tone}`}>{row.status_dl}</span>}
-        {ket && <span className={`badge ${row.keterangan}`}>{ket}</span>}
-        <span className="info-prog">{row.progress || 'Belum ada progres'}</span>
-      </div>
+      {(row.status_dl || ket || btKategori.length > 0) && (
+        <div className="info-foot">
+          {row.status_dl && <span className={`st ${row.tone}`}>{row.status_dl}</span>}
+          {ket && <span className={`badge ${row.keterangan}`}>{ket}</span>}
+          {btKategori.map((kat) => (
+            <span key={kat} className="info-bt">
+              <Package size={11} /> {kat} sudah datang
+            </span>
+          ))}
+        </div>
+      )}
       {(row.progress || row.keterangan) && (
         <div className="info-meta">
           {row.progress_updated_at && (
@@ -131,6 +161,8 @@ export default function MonitoringPage() {
   const [sort, setSort] = usePersistedState('mon.sort', { key: '', dir: '' });
   const [showProg, setShowProg] = useState(false);
   const [selected, setSelected] = useState('');
+  const [extraInfo, setExtraInfo] = useState(null);
+  const [extraLoading, setExtraLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const scrollRef = useRef(null);
   useSmoothScroll(scrollRef);
@@ -155,6 +187,18 @@ export default function MonitoringPage() {
   const toggleCard = (k) => setF((p) => ({ ...p, card: p.card === k ? '' : k }));
   const data = useMemo(() => rows.map(enrich), [rows]);
   const selectedRow = useMemo(() => data.find((r) => r.no_spo === selected) || null, [data, selected]);
+
+  useEffect(() => {
+    const noSpo = selectedRow?.no_spo;
+    if (!noSpo) { setExtraInfo(null); setExtraLoading(false); return; }
+    let cancelled = false;
+    setExtraLoading(true);
+    setExtraInfo(null);
+    getOrderExtraInfo(noSpo)
+      .then((res) => { if (!cancelled) { setExtraInfo(res); setExtraLoading(false); } })
+      .catch(() => { if (!cancelled) { setExtraInfo(null); setExtraLoading(false); } });
+    return () => { cancelled = true; };
+  }, [selectedRow?.no_spo]);
 
 
   const baseFiltered = useMemo(() => {
@@ -301,11 +345,11 @@ export default function MonitoringPage() {
       </div>
 
       {/* ===== KARTU ===== */}
-      <div className="cards">
+      <div className="cards mon-cards">
         <StatCard tone="red" title="SPO Terlambat" sub="Jumlah SPO terlambat hari ini" count={lateList.length} active={f.card === 'late'} onClick={() => toggleCard('late')} Icon={CircleX} loading={initialLoading} />
         <StatCard tone="yellow" title="SPO HARI INI" sub="Jumlah SPO deadline hari ini" count={todayList.length} active={f.card === 'today'} onClick={() => toggleCard('today')} Icon={CircleAlert} loading={initialLoading} />
         <StatCard tone="green" title="SPO TERKIRIM" sub="Jumlah SPO yang sudah terkirim" count={sentList.length} active={f.card === 'sent'} onClick={() => toggleCard('sent')} Icon={CircleCheck} loading={initialLoading} />
-        <InfoCard key={selectedRow?.no_spo || 'none'} row={selectedRow} onClose={() => setSelected('')} onDelete={() => removeProgress(selectedRow)} />
+        <InfoCard key={selectedRow?.no_spo || 'none'} row={selectedRow} extra={extraInfo} extraLoading={extraLoading} onClose={() => setSelected('')} onDelete={() => removeProgress(selectedRow)} />
         <div className="side-actions">
           <button className="xl-btn" onClick={exportExcel} disabled={exporting || sorted.length === 0} title="Unduh tabel (sesuai filter & kolom yang tampil) sebagai Excel">
             <FileSpreadsheet size={14} /> {exporting ? 'MEMBUAT...' : 'EXCEL'}

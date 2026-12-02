@@ -686,15 +686,15 @@ body .choice.bad,body .chip-status.bad { color: var(--danger); }
 .sw3-label { font-size: 10.5px; font-weight: 700; letter-spacing: .3px; color: var(--fb-text); opacity: .7; padding: 4px 2px; transition: opacity .2s ease, transform .2s ease; }
 .sw3-label:hover { opacity: 1; }
 .sw3-label.on { opacity: 1; font-weight: 800; }
-.sw3-track { position: relative; flex: none; width: 58px; height: 30px; border-radius: 999px; border: 2px solid var(--sw-off-bd); background: var(--sw-off-bg); box-shadow: inset 0 2px 4px rgba(0,0,0,.14); cursor: pointer; transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.sw3-track { position: relative; flex: none; width: 58px; height: 30px; border-radius: 999px; border: 2px solid var(--sw-off-bd); background: var(--sw-off-bg); box-shadow: inset 0 2px 4px rgba(0,0,0,.14); cursor: pointer; overflow: hidden; transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease; }
 .sw3-track.on { background: var(--sw-on); border-color: var(--sw-on); box-shadow: 0 2px 8px rgba(var(--sh-rgb), .35); }
 .sw3-hit { position: absolute; top: 0; bottom: 0; width: 50%; border-radius: inherit; }
 .sw3-hit.l { left: 0; } .sw3-hit.r { right: 0; }
-.sw3-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--sw-knob); box-shadow: 0 1px 4px rgba(0,0,0,.3); transform: translateX(14px); transition: transform .42s cubic-bezier(.3, 1.3, .45, 1); pointer-events: none; }
-.sw3-track[data-pos="a"] .sw3-knob { transform: translateX(0); }
-.sw3-track[data-pos="b"] .sw3-knob { transform: translateX(28px); }
-.sw3-knob.moving { animation: sw3Stretch .42s ease; }
-@keyframes sw3Stretch { 0% { scale: 1 1; } 35% { scale: 1.55 .86; } 100% { scale: 1 1; } }
+.sw3-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--sw-knob); box-shadow: 0 1px 4px rgba(0,0,0,.3); translate: 14px 0; transition: translate .38s cubic-bezier(.34, 1.15, .64, 1); pointer-events: none; }
+.sw3-track[data-pos="a"] .sw3-knob { translate: 0 0; }
+.sw3-track[data-pos="b"] .sw3-knob { translate: 28px 0; }
+.sw3-knob.moving { animation: sw3Stretch .38s ease; }
+@keyframes sw3Stretch { 0% { scale: 1 1; } 35% { scale: 1.35 .88; } 100% { scale: 1 1; } }
 
 /* toggle .seg (AMAN/KURANG): pil aktif masuk ke dalam kapsul, tidak ada tepi putih yang pecah */
 .seg { padding: 3px; gap: 2px; background: var(--b6); box-shadow: inset 0 0 0 1px rgba(var(--sh-rgb), .18); }
@@ -789,6 +789,20 @@ html[data-theme="hijau"] {
 .info-sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .info-stats b.ok { color: var(--ok); }
 .info-stats b.bad { color: var(--danger); }
+.info-stats b.muted { color: var(--muted); }
 .info-stats b.small { font-size: 10.5px; line-height: 1.7; }
 .info-cp { flex: 1; min-width: 0; font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .info-cp b { color: var(--ink); }
+
+/* ===== integrasi kartu info & ukuran dinamis kiri-kanan di Monitoring Order ===== */
+.cards.mon-cards { gap: 12px; align-items: flex-start; }
+.cards.mon-cards > .card { flex: 1 1 175px; min-width: 155px; max-width: 205px; height: 90px; }
+.cards.mon-cards > .info-card { flex: 3 1 520px; min-width: 0; }
+.cards.mon-cards .side-actions { flex: 0 0 116px; height: 90px; }
+.info-spo-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.info-spo-row .info-spo { flex-shrink: 0; }
+.info-prog-hl { font-size: 11px; font-weight: 700; color: var(--blue-deep); background: var(--b5); border: 1px solid var(--b2); border-radius: 999px; padding: 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.info-prog-hl.empty { font-weight: 500; font-style: italic; color: var(--muted); background: transparent; border-color: var(--b3); }
+.info-stats.dyn { display: flex; flex-wrap: wrap; gap: 8px; }
+.info-stats.dyn > div { flex: 1 0 auto; padding: 5px 10px; white-space: nowrap; }
+.info-bt { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--ok); background: rgba(46, 158, 91, .12); border: 1px solid rgba(46, 158, 91, .32); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }

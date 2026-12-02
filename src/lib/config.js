@@ -31,7 +31,15 @@ export const MODULES = [
       { key: 'spo-bpcp', label: 'MONITORING BP & CP', icon: 'bpcp' },
     ],
   },
-  { key: 'wip', label: 'MONITORING USIA WIP', icon: 'wip', ready: false, subs: [] },
+  {
+    key: 'wip', label: 'MONITORING USIA WIP', short: 'MONITORING WIP', icon: 'wip', ready: true,
+    subs: [
+      { key: 'wip-dashboard', label: 'DASHBOARD', icon: 'dash' },
+      { key: 'wip-bm', label: 'PEMENUHAN OPLAH', icon: 'flow' },
+      { key: 'wip-urgent', label: 'PEMENUHAN OPLAH URGENT', icon: 'urgent' },
+      { key: 'wip-upload', label: 'INPUT DATA WIP', icon: 'file' },
+    ],
+  },
   {
     key: 'titip', label: 'MONITORING BAHAN TITIP', short: 'MONITORING BT', icon: 'titip', ready: true,
     subs: [

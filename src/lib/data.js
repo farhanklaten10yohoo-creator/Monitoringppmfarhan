@@ -124,6 +124,22 @@ export async function findSpoExact(no) {
   return data[0] || null;
 }
 
+// integrasi kartu info Monitoring Order: status File/Kertas/BP (dari Monitoring SPO) + kategori Barang Titipan
+export async function getOrderExtraInfo(no_spo) {
+  const key = String(no_spo || '').trim();
+  if (!key) return { spo: null, btKategori: [] };
+  const pat = likeEscape(key);
+  const [spoRes, btRes] = await Promise.all([
+    supabase.from('spo_dashboard').select('status_file,status_kertas,status_bp').ilike('no_spo', pat).limit(1),
+    supabase.from('bt_monitoring').select('jenis_barang').ilike('no_spo', pat),
+  ]);
+  const spo = !spoRes.error && spoRes.data?.[0] ? spoRes.data[0] : null;
+  const btKategori = !btRes.error && btRes.data
+    ? [...new Set(btRes.data.map((r) => String(r.jenis_barang || '').trim()).filter(Boolean))]
+    : [];
+  return { spo, btKategori };
+}
+
 // kirim ringkasan alarm ke Telegram sekarang (atau pesan tes) lewat route server
 export async function notifyTelegram({ test = false } = {}) {
   const { data } = await supabase.auth.getSession();

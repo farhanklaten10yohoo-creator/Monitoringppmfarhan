@@ -4,9 +4,10 @@ Semua SQL database aplikasi, supaya tersimpan di repo dan bisa membangun databas
 
 | Lokasi | Isi |
 |---|---|
-| `tables/*.sql` | Satu file per tabel (17): kolom, kunci, default, index, RLS, policy, dan grant. Dibuat dari ekspor metadata database asli, 1 Des 2026 |
+| `tables/*.sql` | Satu file per tabel (19): kolom, kunci, default, index, RLS, policy, dan grant. Dibuat dari ekspor metadata database asli + modul WIP |
 | `functions/*.sql` | Satu file per fungsi (4) |
-| `views/*.sql` | Satu file per view (8) |
+| `views/*.sql` | Satu file per view (9, termasuk `wip_monitoring.sql`) |
+| `wip.sql` | Modul Monitoring Usia WIP: `wip_rows`, `wip_progress`, dan view `wip_monitoring` dalam satu file siap jalankan |
 | `alarm.sql` | Alarm SPO: tabel + izin untuk server pengirim Telegram (`service_role`). Aman dijalankan berulang |
 | `STRUKTUR_TABEL.md` | Daftar kolom tabel dan view (referensi cepat) |
 | `schema.sql`, `bt.sql` | **Usang**, sudah digantikan folder di atas |

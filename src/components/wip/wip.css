@@ -1,0 +1,486 @@
+/* ===== Modul Monitoring Usia WIP ===== */
+
+/* Kartu biru saat aktif sebagai filter */
+.card.blue.on {
+  border-color: var(--blue-deep);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(var(--sh-rgb), .32);
+}
+
+/* Badge Usia WIP */
+.wip-age-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.wip-age {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.wip-age.ok {
+  background: var(--ok-bg);
+  color: var(--ok-deep);
+}
+.wip-age.warn {
+  background: rgba(var(--warn-rgb), .26);
+  color: var(--warn-tx);
+}
+.wip-age.high {
+  background: var(--danger-bg);
+  color: var(--danger-tx);
+}
+.wip-age.extreme {
+  background: var(--danger);
+  color: #fff;
+}
+.wip-age-src {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--b3);
+  color: var(--ink-soft);
+  letter-spacing: .3px;
+}
+
+/* Badge Kategori Progres Utama */
+.wip-kat {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.wip-kat.prod {
+  background: var(--b3);
+  color: var(--blue-deeper);
+}
+.wip-kat.wait {
+  background: rgba(var(--warn-rgb), .26);
+  color: var(--warn-tx);
+}
+.wip-kat.batal {
+  background: var(--danger-bg);
+  color: var(--danger-tx);
+  border: 1px solid var(--danger-bd);
+}
+.wip-kat.close {
+  background: var(--ok-bg);
+  color: var(--ok-deep);
+}
+.wip-kat.paramitha {
+  background: var(--active-bg);
+  color: var(--on-deep);
+}
+.wip-kat.empty {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Badge Status 4 Komponen (BM, Cover, SHBD, Isi) */
+.wip-part {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.wip-part.done {
+  background: var(--ok-bg);
+  color: var(--ok-deep);
+}
+.wip-part.proc {
+  background: rgba(var(--warn-rgb), .25);
+  color: var(--warn-tx);
+}
+.wip-part.wait {
+  background: var(--danger-bg);
+  color: var(--danger-tx);
+}
+.wip-part.dash {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Sel kekurangan oplah */
+.wip-kurang {
+  font-weight: 700;
+  color: var(--danger-tx);
+}
+.wip-kurang.tiny {
+  color: var(--ink-soft);
+}
+.wip-kurang.zero {
+  color: var(--ok-deep);
+}
+
+/* Target selesai */
+.wip-target-ket {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--warn-tx);
+}
+.wip-target-date {
+  font-weight: 600;
+}
+.wip-target-date.late {
+  color: var(--danger-tx);
+  font-weight: 700;
+}
+
+/* Tombol centang Pengajuan Close di tabel */
+.wip-ajukan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  border: 1.5px solid var(--b2);
+  background: var(--b6);
+  color: var(--ink-soft);
+  transition: all .16s ease;
+  white-space: nowrap;
+}
+.wip-ajukan-btn:hover {
+  border-color: var(--ok);
+  color: var(--ok-deep);
+  transform: translateY(-1px);
+}
+.wip-ajukan-btn.on {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(var(--ok-rgb), .32);
+}
+
+/* Tombol edit baris */
+.wip-row-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--b6);
+  border: 1px solid var(--b3);
+  color: var(--blue-deep);
+  transition: all .15s ease;
+}
+.wip-row-edit:hover {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+  color: var(--on-deep);
+  transform: translateY(-1px);
+}
+
+/* Kartu Info WIP */
+.wip-info .info-top {
+  gap: 10px;
+}
+.wip-info-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wip-spo-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--b3);
+  color: var(--ink);
+}
+.wip-info .info-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.wip-info .info-stats b {
+  font-size: 11.5px;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wip-stok-hold {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(var(--warn-rgb), .26);
+  color: var(--warn-tx);
+}
+.wip-info-edit {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--active-bg);
+  color: var(--on-deep);
+  transition: filter .15s, transform .15s;
+}
+.wip-info-edit:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* Modal Edit Progres WIP */
+.modal.wip-modal {
+  max-width: 640px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.wip-modal-body {
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-bottom: 12px;
+}
+.wip-form-sec {
+  margin-bottom: 12px;
+}
+.wip-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 0 2px 5px;
+  letter-spacing: .2px;
+}
+.wip-modal .field {
+  margin-bottom: 8px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+}
+.wip-modal .field.area {
+  height: 68px;
+}
+.wip-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.wip-chip {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--b4);
+  color: var(--ink);
+  border: 1px solid var(--b3);
+  transition: all .15s ease;
+}
+.wip-chip:hover {
+  background: var(--b3);
+}
+.wip-chip.on {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+  color: var(--on-deep);
+}
+.wip-parts-box {
+  background: var(--b5);
+  border: 1px solid var(--b3);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.wip-part-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--b3);
+}
+.wip-part-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.wip-part-row:first-child {
+  padding-top: 0;
+}
+.wip-part-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  min-width: 135px;
+}
+.wip-part-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.wip-date-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wip-date-row .datef {
+  flex: 1;
+  height: 36px;
+  border: 1px solid var(--b3);
+  border-radius: 12px;
+  font-size: 12px;
+  background: #fff;
+}
+.wip-clear-date {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--b4);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+.wip-clear-date:hover {
+  background: var(--danger-bg);
+  color: var(--danger-tx);
+}
+
+/* Halaman Upload WIP */
+.wip-upload-card {
+  width: 100%;
+  max-width: 540px;
+  background: var(--b6);
+  border: 2px solid var(--b2);
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin-top: 14px;
+  box-shadow: 0 6px 20px rgba(var(--sh-rgb), .12);
+}
+.wip-upload-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue-deep);
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+/* Pastikan label sidebar panjang (PEMENUHAN OPLAH URGENT) tidak terpotong */
+.side-item.expanded {
+  padding: 0 10px 0 15px;
+  gap: 10px;
+}
+.side-item.expanded .side-item-label {
+  font-size: 10px;
+  letter-spacing: -.1px;
+}
+
+/* Rapikan grid Pilih Kolom agar tidak terpotong & nyaman di-scroll */
+.col-grid {
+  max-height: min(380px, 65vh);
+  padding: 2px 6px 4px 2px;
+}
+.col-grid .pill {
+  white-space: nowrap;
+}
+.wip-upload-sub {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  text-align: center;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.wip-sync-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.wip-mode-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--b5);
+  border: 1.5px solid var(--b3);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.wip-mode-opt.on {
+  border-color: var(--blue-deep);
+  background: var(--b4);
+}
+.wip-mode-opt input {
+  margin-top: 3px;
+  accent-color: var(--blue-deep);
+}
+.wip-mode-opt b {
+  display: block;
+  font-size: 12px;
+  color: var(--ink);
+}
+.wip-mode-opt small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+@media (max-width: 720px) {
+  .wip-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .wip-part-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ===== v2: penanda Urgent / Pengajuan, filter progres, BM diusulkan ===== */
+.wip-flag { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 9.5px; font-weight: 700; border: 1.5px solid var(--b2); background: var(--b6); color: var(--ink-soft); white-space: nowrap; transition: all .16s ease; }
+.wip-flag:hover { transform: translateY(-1px); }
+.wip-flag.urgent:hover { border-color: var(--danger); color: var(--danger-tx); }
+.wip-flag.urgent.on { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 2px 6px rgba(var(--danger-rgb), .32); }
+.wip-flag.close:hover { border-color: var(--ok); color: var(--ok-deep); }
+.wip-flag.close.on { background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: 0 2px 6px rgba(var(--ok-rgb), .32); }
+.wip-flag:disabled { opacity: .6; cursor: default; }
+
+.wip-usul-cell { font-weight: 700; color: var(--ok-deep); }
+
+.wip-prog-panel { width: 280px; display: flex; flex-direction: column; gap: 8px; }
+.wip-prog-seg { width: 100%; }
+.wip-prog-seg button { flex: 1; padding: 0 8px; }
+.wip-prog-list { display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
+.wip-prog-item { display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; color: var(--ink); background: var(--b5); transition: background .15s; }
+.wip-prog-item:hover { background: var(--b4); }
+.wip-prog-item .box { width: 16px; height: 16px; flex: none; border-radius: 5px; border: 2px solid var(--b1); display: grid; place-items: center; color: #fff; }
+.wip-prog-item.on.show .box { background: var(--ok); border-color: var(--ok); }
+.wip-prog-item.on.hide .box { background: var(--danger); border-color: var(--danger); }
+.wip-prog-item.on.hide { text-decoration: line-through; color: var(--ink-soft); }
+.wip-prog-clear { font-size: 10.5px; font-weight: 700; color: var(--danger-tx); padding: 4px; border-radius: 8px; }
+.wip-prog-clear:hover { background: var(--danger-bg); }
+
+.wip-parts-box .wip-usul { margin: 0 0 6px; padding-bottom: 8px; border-bottom: 1px solid var(--b3); font-size: 12px; }
+.wip-parts-box.off .wip-part-row { opacity: .45; }
+.wip-chip:disabled { cursor: not-allowed; }
+.wip-flag-lines { display: flex; gap: 22px; flex-wrap: wrap; }
+.wip-flag-lines .check-line { margin-top: 6px; }
+
+.wip-info .info-stats { grid-template-columns: 1.1fr 1.3fr 1fr; }
+.wip-info .info-stats b .wip-target-date, .wip-info .info-stats b .wip-target-ket { font-size: 11.5px; }
