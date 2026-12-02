@@ -350,11 +350,24 @@ export default function MonitoringPage() {
         <StatCard tone="yellow" title="SPO HARI INI" sub="Jumlah SPO deadline hari ini" count={todayList.length} active={f.card === 'today'} onClick={() => toggleCard('today')} Icon={CircleAlert} loading={initialLoading} />
         <StatCard tone="green" title="SPO TERKIRIM" sub="Jumlah SPO yang sudah terkirim" count={sentList.length} active={f.card === 'sent'} onClick={() => toggleCard('sent')} Icon={CircleCheck} loading={initialLoading} />
         <InfoCard key={selectedRow?.no_spo || 'none'} row={selectedRow} extra={extraInfo} extraLoading={extraLoading} onClose={() => setSelected('')} onDelete={() => removeProgress(selectedRow)} />
-        <div className="side-actions">
-          <button className="xl-btn" onClick={exportExcel} disabled={exporting || sorted.length === 0} title="Unduh tabel (sesuai filter & kolom yang tampil) sebagai Excel">
-            <FileSpreadsheet size={14} /> {exporting ? 'MEMBUAT...' : 'EXCEL'}
+        <div className="side-actions icon-only">
+          <button
+            className="xl-btn"
+            onClick={exportExcel}
+            disabled={exporting || sorted.length === 0}
+            title={exporting ? 'Membuat file Excel...' : 'Export Excel (sesuai filter & kolom yang tampil)'}
+            aria-label="Export Excel"
+          >
+            <FileSpreadsheet size={18} />
           </button>
-          <button className="input-prog" onClick={() => setShowProg(true)}>INPUT<br />PROGRES <Pencil size={16} /></button>
+          <button
+            className="input-prog"
+            onClick={() => setShowProg(true)}
+            title="Input Progres"
+            aria-label="Input Progres"
+          >
+            <Pencil size={17} />
+          </button>
         </div>
       </div>
 
