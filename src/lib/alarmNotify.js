@@ -36,7 +36,7 @@ export async function sendTelegram(text) {
   }
 }
 
-export const sendTest = () => sendTelegram('✅ <b>Tes koneksi Alarm SPO berhasil.</b>\nPeringatan SPO urgent akan dikirim ke chat ini.');
+export const sendTest = () => sendTelegram('<b>Tes koneksi Alarm SPO berhasil.</b>\nPeringatan SPO urgent akan dikirim ke chat ini.');
 
 function tanggalPanjang(iso) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -49,19 +49,19 @@ function itemText({ a, info, basis, diff }) {
   const lines = [`${icon} <b>${esc(a.no_spo)}</b> (H-${a.h_minus})`];
   if (info?.nama_order) lines.push(esc(info.nama_order));
   lines.push(`Deadline ${fmtLong(basis)} · <b>${sisa}</b>`);
-  if (a.catatan) lines.push(`📝 ${esc(a.catatan)}`);
+  if (a.catatan) lines.push(`Catatan: ${esc(a.catatan)}`);
   return lines.join('\n');
 }
 
 /** Susun pesan; dipecah jika terlalu panjang */
 export function buildMessages(due, today) {
-  const head = `🔔 <b>Peringatan SPO Urgent</b>\n${tanggalPanjang(today)}\n${due.length} SPO perlu perhatian:`;
+  const head = `<b>Peringatan SPO Urgent</b>\n${tanggalPanjang(today)}\n${due.length} SPO perlu perhatian:`;
   const foot = '\nTandai selesai di aplikasi supaya pengingat berhenti.';
   const parts = due.map(itemText);
   const out = [];
   let cur = head;
   for (const p of parts) {
-    if (cur.length + p.length + 2 > MAX_LEN) { out.push(cur); cur = '🔔 <b>Peringatan SPO Urgent</b> (lanjutan)'; }
+    if (cur.length + p.length + 2 > MAX_LEN) { out.push(cur); cur = '<b>Peringatan SPO Urgent</b> (lanjutan)'; }
     cur += `\n\n${p}`;
   }
   out.push(cur + `\n${foot}`);
