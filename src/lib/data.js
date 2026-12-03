@@ -140,17 +140,18 @@ export async function getOrderExtraInfo(no_spo) {
   return { spo, btKategori };
 }
 
-// kirim ringkasan alarm ke Telegram sekarang (atau pesan tes) lewat route server
-export async function notifyTelegram({ test = false } = {}) {
+// kirim ringkasan alarm ke Telegram / WhatsApp sekarang (atau pesan tes) lewat route server
+export async function notifyAlarm({ test = false, channel = 'telegram' } = {}) {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error('Sesi login habis, silakan login ulang.');
   const res = await fetch('/api/alarm/notify', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ test }),
+    body: JSON.stringify({ test, channel }),
   });
   const j = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(j.error || 'Gagal mengirim ke Telegram.');
+  if (!res.ok) throw new Error(j.error || `Gagal mengirim ke ${channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'}.`);
   return j;
 }
+export const notifyTelegram = (opts) => notifyAlarm({ ...opts, channel: 'telegram' });

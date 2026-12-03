@@ -1,10 +1,10 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BellRing, Check, Plus, Trash2, X, CalendarClock, TriangleAlert, Send, Loader2 } from 'lucide-react';
+import { BellRing, Check, Plus, Trash2, X, CalendarClock, TriangleAlert, Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Dropdown from '@/components/ui/Dropdown';
 import SaveButton from '@/components/ui/SaveButton';
-import { listAlarms, addAlarm, setAlarmDone, deleteAlarm, getSpoInfo, searchSpo, findSpoExact, notifyTelegram } from '@/lib/data';
+import { listAlarms, addAlarm, setAlarmDone, deleteAlarm, getSpoInfo, searchSpo, findSpoExact, notifyAlarm } from '@/lib/data';
 import { todayISO, diffDays, deadlineBasis, addDaysISO, fmtLong } from '@/lib/utils';
 
 const H_PRESETS = [0, 1, 3, 7, 14];
@@ -34,6 +34,18 @@ function friendlyErr(e) {
 
 const relText = (diff) => (diff < 0 ? `terlewat ${-diff} hari` : diff === 0 ? 'hari ini' : `${diff} hari lagi`);
 
+const TelegramLogo = () => (
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+    <path d="M21.9 4.6c.2-.9-.6-1.6-1.5-1.3L2.6 10.2c-.9.4-.9 1.6.1 1.9l4.5 1.4 1.7 5.3c.2.7 1.1.9 1.6.4l2.5-2.5 4.8 3.5c.7.5 1.7.1 1.9-.7L21.9 4.6zm-4.1 3.7-7.2 6.5-.3 2.9-1.2-3.8 8.7-5.6z" />
+  </svg>
+);
+
+const WhatsAppLogo = () => (
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+    <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3a8.2 8.2 0 1 1 6.9 3.7zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1s-.6.8-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.3 7.3 0 0 1-1.4-1.7c-.1-.2 0-.4.1-.5l.4-.5c.1-.1.2-.3.2-.4.1-.2 0-.3 0-.4s-.6-1.4-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.4.5.6.2 1.1.2 1.5.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.5-.3z" />
+  </svg>
+);
+
 export default function AlarmBell() {
   const [alarms, setAlarms] = useState([]);
   const [info, setInfo] = useState({});
@@ -41,7 +53,7 @@ export default function AlarmBell() {
   const [err, setErr] = useState('');
   const [today, setToday] = useState(todayISO());
   const [popup, setPopup] = useState(false);
-  const [tg, setTg] = useState({ busy: false, msg: '', ok: true });
+  const [notif, setNotif] = useState({ busy: '', msg: '', ok: true });
 
   // form tambah alarm
   const [showForm, setShowForm] = useState(false);
@@ -133,15 +145,16 @@ export default function AlarmBell() {
     try { await deleteAlarm(a.id); } catch (e) { setErr(friendlyErr(e)); load(); }
   }
 
-  // kirim ringkasan ke Telegram sekarang / pesan tes
-  async function sendTg(test) {
-    setTg({ busy: true, msg: '', ok: true });
+  // kirim ringkasan ke Telegram / WhatsApp sekarang (atau pesan tes)
+  async function sendChannel(channel, test) {
+    const label = channel === 'whatsapp' ? 'WhatsApp' : 'Telegram';
+    setNotif({ busy: channel, msg: '', ok: true });
     try {
-      const r = await notifyTelegram({ test });
-      if (alive.current) setTg({ busy: false, msg: r.message || 'Terkirim.', ok: true });
+      const r = await notifyAlarm({ channel, test });
+      if (alive.current) setNotif({ busy: '', msg: r.message || 'Terkirim.', ok: true });
       if (!test) load();
     } catch (e) {
-      if (alive.current) setTg({ busy: false, msg: e.message || 'Gagal mengirim ke Telegram.', ok: false });
+      if (alive.current) setNotif({ busy: '', msg: e.message || `Gagal mengirim ke ${label}.`, ok: false });
     }
   }
 
@@ -206,12 +219,26 @@ export default function AlarmBell() {
             </div>
 
             <div className="alarm-foot">
-              <button className="alarm-tg" onClick={() => sendTg(false)} disabled={tg.busy} title="Kirim alarm yang sedang aktif ke Telegram sekarang">
-                {tg.busy ? <Loader2 size={13} className="lg-spin" /> : <Send size={13} />} Kirim ke Telegram
+              <button
+                className="alarm-tg tg"
+                onClick={() => sendChannel('telegram', false)}
+                disabled={!!notif.busy}
+                title="Kirim alarm aktif ke Telegram"
+                aria-label="Kirim alarm aktif ke Telegram"
+              >
+                {notif.busy === 'telegram' ? <Loader2 size={16} className="lg-spin" /> : <TelegramLogo />}
               </button>
-              <button className="alarm-tg ghost" onClick={() => sendTg(true)} disabled={tg.busy} title="Kirim pesan tes untuk memastikan Telegram tersambung">Tes</button>
+              <button
+                className="alarm-tg wa"
+                onClick={() => sendChannel('whatsapp', false)}
+                disabled={!!notif.busy}
+                title="Kirim alarm aktif ke WhatsApp"
+                aria-label="Kirim alarm aktif ke WhatsApp"
+              >
+                {notif.busy === 'whatsapp' ? <Loader2 size={16} className="lg-spin" /> : <WhatsAppLogo />}
+              </button>
             </div>
-            {tg.msg && <div className={`msg ${tg.ok ? 'ok' : 'err'}`} style={{ marginTop: 8, marginBottom: 0 }}>{tg.msg}</div>}
+            {notif.msg && <div className={`msg ${notif.ok ? 'ok' : 'err'}`} style={{ marginTop: 8, marginBottom: 0 }}>{notif.msg}</div>}
           </div>
         )}
       </Dropdown>

@@ -14,9 +14,14 @@ export async function POST(request) {
   if (error || !data?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const body = await request.json().catch(() => ({}));
+  const channel = body.channel === 'whatsapp' ? 'whatsapp' : 'telegram';
+  const label = channel === 'whatsapp' ? 'WhatsApp' : 'Telegram';
   try {
-    if (body.test) { await sendTest(); return NextResponse.json({ sent: 0, message: 'Pesan tes terkirim ke Telegram.' }); }
-    return NextResponse.json(await runAlarmDigest({ force: true }));
+    if (body.test) {
+      await sendTest(channel);
+      return NextResponse.json({ sent: 0, message: `Pesan tes terkirim ke ${label}.` });
+    }
+    return NextResponse.json(await runAlarmDigest({ force: true, channel, userToken: token }));
   } catch (e) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
