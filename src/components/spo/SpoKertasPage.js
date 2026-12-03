@@ -4,12 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CircleAlert, CircleCheck, ClipboardList, Plus } from 'lucide-react';
 import DataTable from '@/components/ui/DataTable';
 import { usePersistedState } from '@/lib/usePersistedState';
+import { fmtNum } from '@/lib/utils';
 import { commonFilter, friendlyError, listSpoKertas, saveKetKertas, uniqueSorted } from '@/lib/spo';
 import { BASE_COLS, NoteCell, SpoFilterBar, SpoStatCard, StatusText } from './SpoBits';
 import { SpoNoteModal, SpoStockAddModal, SpoUploadModal } from './SpoModals';
 
 const EMPTY = { q: '', pemesan: '', area: '', from: '', to: '', status: '' };
-const KEYS = [...BASE_COLS.map((c) => c.key), 'pekerjaan', 'kode_bahan', 'nama_kertas', 'kebutuhan', 'stock', 'status_kertas', 'keterangan'];
+const KEYS = [...BASE_COLS.map((c) => c.key), 'pekerjaan', 'kode_bahan', 'nama_kertas', 'kebutuhan', 'stock', 'bayangan', 'status_kertas', 'keterangan'];
 const rowKey = (r) => `${r.no_spo}|${r.pekerjaan}|${r.kode_bahan}`;
 
 export default function SpoKertasPage() {
@@ -21,7 +22,7 @@ export default function SpoKertasPage() {
   const [showUpload, setShowUpload] = useState(false);
   const [stockModal, setStockModal] = useState(null);
   const [f, setF] = usePersistedState('spo.kertas.f', EMPTY, { fromJSON: (v) => ({ ...EMPTY, ...v }) });
-  const [cols, setCols] = usePersistedState('spo.kertas.cols', () => new Set(KEYS), { toJSON: (v) => [...v], fromJSON: (v) => new Set(v) });
+  const [cols, setCols] = usePersistedState('spo.kertas.cols.v2', () => new Set(KEYS), { toJSON: (v) => [...v], fromJSON: (v) => new Set(v) });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -92,6 +93,12 @@ export default function SpoKertasPage() {
     },
     { key: 'kebutuhan', label: 'KEBUTUHAN', type: 'num' },
     { key: 'stock', label: 'STOCK', type: 'num' },
+    {
+      key: 'bayangan', label: 'BAYANGAN', type: 'num',
+      render: (r) => (r.bayangan === null || r.bayangan === undefined ? '' : (
+        Number(r.bayangan) < 0 ? <span className="stx bad">{fmtNum(r.bayangan)}</span> : fmtNum(r.bayangan)
+      )),
+    },
     { key: 'status_kertas', label: 'STATUS', render: (r) => <StatusText value={r.status_kertas} /> },
     {
       key: 'keterangan', label: 'KETERANGAN', align: 'left', truncate: 240,
