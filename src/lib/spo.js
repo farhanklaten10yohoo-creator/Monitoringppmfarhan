@@ -49,6 +49,7 @@ export async function getSpoDetail(no_spo) {
 const UPSERT = {
   spo_data: { table: 'spo_data', conflict: 'no_sp,no_subspo,kode_bahan' },
   spo_file: { table: 'spo_file', conflict: 'no_subrpo,pekerjaan' },
+  spo_master_bahan: { table: 'spo_master_bahan', conflict: 'kode_bahan' },
 };
 
 export async function uploadSpoRecords(kind, records) {
@@ -115,7 +116,7 @@ export function parseNamaKertas(nama) {
     .toLowerCase();
   const gm = s.match(/(\d+(?:[.,]\d+)?)\s*gr\b/i);
   const gsm = gm ? Number(gm[1].replace(',', '.')) : null;
-  const dm = s.match(/(\d+(?:[.,]\d+)?)\s*x\s*(\d+(?:[.,]\d+)?)\s*$/i);
+  const dm = s.match(/(\d+(?:[.,]\d+)?)\s*x\s*(\d+(?:[.,]\d+)?)(?:\s+[a-z]+)?\s*$/i);
   const dim1 = dm ? Number(dm[1].replace(',', '.')) : null;
   const dim2 = dm ? Number(dm[2].replace(',', '.')) : null;
   const lm = s.match(/(\d+(?:[.,]\d+)?)\s*$/);
@@ -146,6 +147,17 @@ export async function listAvailableRolls() {
     .order('nama_bahan');
   if (error) throw error;
   return data || [];
+}
+
+export async function getMasterBahanCount() {
+  const { count, error } = await supabase
+    .from('spo_master_bahan')
+    .select('kode_bahan', { count: 'exact', head: true });
+  if (error) {
+    if (isMissingTable(error)) return null;
+    throw error;
+  }
+  return count ?? 0;
 }
 
 export async function listManualStock() {

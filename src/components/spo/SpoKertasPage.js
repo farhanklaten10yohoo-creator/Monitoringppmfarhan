@@ -101,13 +101,6 @@ export default function SpoKertasPage() {
   const visible = all.filter((c) => cols.has(c.key));
   const initialLoading = loading && rows.length === 0;
 
-  const toggle = (
-    <div className="seg">
-      <button className={f.status === 'aman' ? 'on ok' : ''} onClick={() => toggleStatus('aman')}>AMAN</button>
-      <button className={f.status === 'kurang' ? 'on bad' : ''} onClick={() => toggleStatus('kurang')}>KURANG</button>
-    </div>
-  );
-
   const addBtn = (
     <button
       type="button"
@@ -123,7 +116,7 @@ export default function SpoKertasPage() {
   return (
     <div className="mon">
       <SpoFilterBar f={f} set={set} onReset={() => setF(EMPTY)} pemesanOpts={pemesanOpts} columns={all} cols={cols} toggleCol={toggleCol}
-        onUpload={() => setShowUpload(true)} row1Extra={addBtn} row2Extra={toggle} />
+        onUpload={() => setShowUpload(true)} row1Extra={addBtn} />
 
       <div className="cards">
         <SpoStatCard tone="blue" title="TOTAL KODE BAHAN" sub="Jumlah kode bahan digunakan" count={kode.total} unit="KODE" Icon={ClipboardList} loading={initialLoading} />

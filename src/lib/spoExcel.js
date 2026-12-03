@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 
 // ===== Pembaca Excel untuk modul Monitoring SPO =====
-// kind: 'spo_data' (file 1, Dashboard) | 'spo_stock' (file 2, Monitoring Kertas) | 'spo_file' (file 3, Monitoring File)
+// kind: 'spo_data' (file 1, Dashboard) | 'spo_stock' (file 2, Monitoring Kertas) | 'spo_file' (file 3, Monitoring File) | 'spo_master_bahan' (Master Kode Bahan)
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const pad = (n) => String(n).padStart(2, '0');
@@ -62,6 +62,7 @@ function parseNum(v) {
 }
 
 const parseText = (v) => (v === null || v === undefined || v === '' || isSerial(v) ? null : String(v).trim());
+const cleanSp = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 const PARSERS = { date: parseDate, num: parseNum, text: parseText };
 const up = (v) => String(v ?? '').trim().toUpperCase();
 
@@ -118,6 +119,34 @@ const CONFIGS = {
     fix(rec) {
       if (!rec.kode_bahan) return null;
       return rec;
+    },
+  },
+  spo_master_bahan: {
+    anchor: 'kode_bahan',
+    required: ['kode_bahan', 'nama_bahan'],
+    fields: {
+      jenis_bahan: ['text', ['Jenis Bahan']],
+      kode_bahan: ['text', ['Kode Bahan']],
+      nama_bahan: ['text', ['Nama Bahan']],
+      ukuran: ['text', ['Ukuran']],
+      satuan: ['text', ['Unit', 'Satuan']],
+    },
+    key: ['kode_bahan'],
+    fix(rec) {
+      const kode = cleanSp(rec.kode_bahan);
+      const namaRaw = cleanSp(rec.nama_bahan);
+      const ukRaw = cleanSp(rec.ukuran);
+      const uk = ukRaw && ukRaw !== '-' ? ukRaw : '';
+      if (!kode || !namaRaw) return null;
+      // Gabungkan kolom Nama Bahan + Ukuran (bila belum ada di akhir nama) agar cocok dengan rumus STOCK ROLL AMAN
+      const nama = uk && !namaRaw.toLowerCase().endsWith(uk.toLowerCase()) ? `${namaRaw} ${uk}` : namaRaw;
+      return {
+        kode_bahan: kode,
+        nama_bahan: nama,
+        jenis_bahan: cleanSp(rec.jenis_bahan) || null,
+        ukuran: uk || null,
+        satuan: cleanSp(rec.satuan) || null,
+      };
     },
   },
   spo_file: {
