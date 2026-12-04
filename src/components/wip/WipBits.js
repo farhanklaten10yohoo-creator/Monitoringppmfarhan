@@ -5,7 +5,7 @@ import Dropdown from '@/components/ui/Dropdown';
 import FilterDropdown from '@/components/ui/FilterDropdown';
 import DateField from '@/components/ui/DateField';
 import CountUp from '@/components/ui/CountUp';
-import { AREA_OPTIONS } from '@/lib/config';
+import { AREA_OPTIONS, FINISHING_OPTIONS } from '@/lib/config';
 import { TIER_USIA_OPTIONS } from '@/lib/wip';
 import { fmtDate, fmtNum, todayISO } from '@/lib/utils';
 
@@ -140,10 +140,13 @@ export function ProgresFilter({ options, mode = 'show', values = [], onChange })
  */
 export function WipFilterBar({
   f, set, onReset, pemesanOpts, columns, cols, toggleCol,
-  showTier = false, showPeriod = false, kategoriOpts, progresSlot, row1Extra, row2Extra,
+  showTier = false, showFinishing = false, showPeriod = false, kategoriOpts, progresSlot, row1Extra, row2Extra,
 }) {
   const periodActive = !!(f.from || f.to);
   const hasRow2 = showPeriod || row2Extra;
+  const finishingDrop = showFinishing ? (
+    <FilterDropdown label="FINISHING" options={FINISHING_OPTIONS} value={f.finishing} onChange={(v) => set({ finishing: v })} />
+  ) : null;
   return (
     <div className="filterbar">
       <label className="search narrow">
@@ -157,6 +160,7 @@ export function WipFilterBar({
           {kategoriOpts && <FilterDropdown label="PROGRES" options={kategoriOpts} value={f.kategori} onChange={(v) => set({ kategori: v })} minWidth={230} />}
           {progresSlot}
           <FilterDropdown label="AREA SALES" options={AREA_OPTIONS} value={f.area} onChange={(v) => set({ area: v })} />
+          {!hasRow2 && finishingDrop}
           <FilterDropdown label="PEMESAN" options={pemesanOpts} value={f.pemesan} onChange={(v) => set({ pemesan: v })} minWidth={260} />
           <Dropdown
             align="right"
@@ -179,6 +183,7 @@ export function WipFilterBar({
         {hasRow2 && (
           <div className="frow">
             {row2Extra}
+            {finishingDrop}
             {showPeriod && (
               <>
                 <span className="period-label">{periodActive && <i className="dot" />}PERIODE RP</span>

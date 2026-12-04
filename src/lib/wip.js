@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { areaOf } from './utils';
+import { areaOf, finishingOf } from './utils';
 import { friendlyError as baseFriendlyError } from './bt';
 
 const isMissingWipSchema = (e) =>
@@ -45,7 +45,7 @@ export async function listWipMonitoring({ includeArchived = false } = {}) {
     [{ col: 'umur_wip', asc: false }, { col: 'no_subrpo', asc: true }],
     !includeArchived
   );
-  return data.map((r) => ({ ...r, area_sales: areaOf(r.no_spo || '') }));
+  return data.map((r) => ({ ...r, area_sales: areaOf(r.no_spo || ''), finishing: finishingOf(r.nama_order) }));
 }
 
 const PROG_FIELDS = [
@@ -129,6 +129,46 @@ export async function uploadWipRecords(records, { overwriteProgress = false, arc
   return { updated: records.length, archived: archivedCount, progSynced: progUpserts.length };
 }
 
+/** Hitung jumlah SUBRPO lama yang sedang terarsip (is_active = false) */
+export async function countArchivedWip() {
+  const { count, error } = await supabase
+    .from('wip_rows')
+    .select('no_subrpo', { count: 'exact', head: true })
+    .eq('is_active', false);
+  if (error) {
+    if (isMissingTable(error)) return 0;
+    throw error;
+  }
+  return count ?? 0;
+}
+
+/** Hapus permanen seluruh SUBRPO yang terarsip (is_active = false) beserta progresnya */
+export async function purgeArchivedWip() {
+  const keys = [];
+  const size = 1000;
+  for (let from = 0; ; from += size) {
+    const { data, error } = await supabase
+      .from('wip_rows')
+      .select('no_subrpo')
+      .eq('is_active', false)
+      .order('no_subrpo')
+      .range(from, from + size - 1);
+    if (error) throw error;
+    keys.push(...data.map((r) => r.no_subrpo));
+    if (data.length < size) break;
+  }
+  if (!keys.length) return { deleted: 0 };
+
+  for (let i = 0; i < keys.length; i += 300) {
+    const chunk = keys.slice(i, i + 300);
+    const { error: pErr } = await supabase.from('wip_progress').delete().in('no_subrpo', chunk);
+    if (pErr) throw pErr;
+    const { error: rErr } = await supabase.from('wip_rows').delete().in('no_subrpo', chunk);
+    if (rErr) throw rErr;
+  }
+  return { deleted: keys.length };
+}
+
 /** Simpan / perbarui progres manual satu SUBRPO dari modal */
 export async function saveWipProgress(no_subrpo, patch) {
   const payload = { no_subrpo: String(no_subrpo || '').trim().toUpperCase(), updated_at: new Date().toISOString() };
@@ -192,6 +232,7 @@ export function filterWipRows(rows, f) {
     }
     if (f.pemesan && r.pemesan !== f.pemesan) return false;
     if (f.area && r.area_sales !== f.area) return false;
+    if (f.finishing && r.finishing !== f.finishing) return false;
     if (f.tier && r.tier_usia !== f.tier) return false;
     if (f.kategori && progresKey(r) !== f.kategori) return false;
     if (progSet) {

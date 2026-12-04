@@ -360,22 +360,31 @@
 }
 
 /* Halaman Upload WIP */
+.upload-page.wip-upload-page {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 4px 12px;
+}
 .wip-upload-card {
   width: 100%;
   max-width: 540px;
   background: var(--b6);
   border: 2px solid var(--b2);
   border-radius: 18px;
-  padding: 22px 24px;
-  margin-top: 14px;
+  padding: 18px 22px;
+  margin-top: 6px;
   box-shadow: 0 6px 20px rgba(var(--sh-rgb), .12);
 }
+.wip-upload-card .dropzone {
+  height: 112px;
+  margin-bottom: 14px;
+}
 .wip-upload-title {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--blue-deep);
   text-align: center;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 /* Pastikan label sidebar panjang (PEMENUHAN OPLAH URGENT) tidak terpotong */
@@ -484,3 +493,10 @@
 
 .wip-info .info-stats { grid-template-columns: 1.1fr 1.3fr 1fr; }
 .wip-info .info-stats b .wip-target-date, .wip-info .info-stats b .wip-target-ket { font-size: 11.5px; }
+
+/* baris aksi Upload WIP: Bersihkan Arsip di kiri, Reset & Upload di kanan (sejajar, tidak menambah tinggi kartu) */
+.wip-upload-actions { align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.wip-upload-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.wip-purge-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px; border-radius: 10px; font-size: 11.5px; font-weight: 700; color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-bd); transition: background .2s, color .2s, transform .15s; }
+.wip-purge-btn:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); color: #fff; transform: translateY(-1px); }
+.wip-purge-btn:disabled { opacity: .6; cursor: default; }

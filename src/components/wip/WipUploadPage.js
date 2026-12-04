@@ -1,12 +1,12 @@
 'use client';
 import './wip.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CloudDownload, RefreshCcw } from 'lucide-react';
+import { CloudDownload, Loader2, RefreshCcw, Trash2 } from 'lucide-react';
 import SaveButton from '@/components/ui/SaveButton';
 import { getLastUpdate } from '@/lib/data';
 import { fmtUpdate } from '@/lib/utils';
 import { parseWipExcel } from '@/lib/wipExcel';
-import { friendlyWipError, uploadWipRecords } from '@/lib/wip';
+import { countArchivedWip, friendlyWipError, purgeArchivedWip, uploadWipRecords } from '@/lib/wip';
 
 export default function WipUploadPage() {
   const [last, setLast] = useState(null);
@@ -16,13 +16,19 @@ export default function WipUploadPage() {
   const [archiveMissing, setArchiveMissing] = useState(true);
   const [saveStatus, setSaveStatus] = useState('idle');
   const [msg, setMsg] = useState({ type: '', text: '' });
+  const [archivedCount, setArchivedCount] = useState(0);
+  const [purging, setPurging] = useState(false);
   const inputRef = useRef(null);
 
-  const refreshLast = useCallback(async () => {
-    try { setLast(await getLastUpdate('wip')); } catch { /* abaikan bila tabel belum dibuat */ }
+  const refreshMeta = useCallback(async () => {
+    try {
+      const [lastUpd, archCnt] = await Promise.all([getLastUpdate('wip'), countArchivedWip()]);
+      setLast(lastUpd);
+      setArchivedCount(archCnt);
+    } catch { /* abaikan bila tabel belum dibuat */ }
   }, []);
 
-  useEffect(() => { refreshLast(); }, [refreshLast]);
+  useEffect(() => { refreshMeta(); }, [refreshMeta]);
 
   useEffect(() => {
     if (saveStatus !== 'success') return undefined;
@@ -38,7 +44,7 @@ export default function WipUploadPage() {
       const { records, warnings } = await parseWipExcel(file);
       if (!records.length) throw new Error('Tidak ada baris SUBRPO yang terbaca dari file.');
       const res = await uploadWipRecords(records, { overwriteProgress, archiveMissing });
-      await refreshLast();
+      await refreshMeta();
       const parts = [
         `${res.updated.toLocaleString('id-ID')} SUBRPO diperbarui`,
         `${res.progSynced.toLocaleString('id-ID')} progres tersinkron`,
@@ -56,8 +62,30 @@ export default function WipUploadPage() {
     }
   }
 
+  async function handlePurgeArchived() {
+    if (!archivedCount || purging || saveStatus === 'saving') return;
+    const ok = window.confirm(
+      `Hapus permanen ${archivedCount.toLocaleString('id-ID')} SUBRPO terarsip (beserta progresnya) dari database?\n\nData aktif yang tampil di tabel tidak akan terpengaruh.`
+    );
+    if (!ok) return;
+    setPurging(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const { deleted } = await purgeArchivedWip();
+      await refreshMeta();
+      setMsg({
+        type: 'ok',
+        text: `Berhasil menghapus permanen ${deleted.toLocaleString('id-ID')} SUBRPO terarsip dari database.`,
+      });
+    } catch (e) {
+      setMsg({ type: 'err', text: friendlyWipError(e) });
+    } finally {
+      setPurging(false);
+    }
+  }
+
   return (
-    <div className="upload-page">
+    <div className="upload-page wip-upload-page">
       <div className="last-update"><RefreshCcw size={12} /> Last Update on {fmtUpdate(last)}</div>
 
       <div className="wip-upload-card">
@@ -137,18 +165,32 @@ export default function WipUploadPage() {
 
         {msg.text && <div className={`msg ${msg.type}`}>{msg.text}</div>}
 
-        <div className="modal-actions">
-          {file && (
+        <div className="modal-actions wip-upload-actions">
+          {archivedCount > 0 && (
             <button
               type="button"
-              className="btn-soft"
-              disabled={saveStatus === 'saving'}
-              onClick={() => { setFile(null); setMsg({ type: '', text: '' }); }}
+              className="wip-purge-btn"
+              onClick={handlePurgeArchived}
+              disabled={purging || saveStatus === 'saving'}
+              title={`Hapus permanen ${archivedCount.toLocaleString('id-ID')} SUBRPO terarsip (tidak tampil di tabel) dari database`}
             >
-              Reset Pilihan
+              {purging ? <Loader2 size={13} className="lg-spin" /> : <Trash2 size={13} />}
+              {purging ? 'Menghapus...' : `Bersihkan Arsip (${archivedCount.toLocaleString('id-ID')})`}
             </button>
           )}
-          <SaveButton onClick={handleUpload} status={saveStatus}>Upload</SaveButton>
+          <div className="wip-upload-right">
+            {file && (
+              <button
+                type="button"
+                className="btn-soft"
+                disabled={saveStatus === 'saving' || purging}
+                onClick={() => { setFile(null); setMsg({ type: '', text: '' }); }}
+              >
+                Reset Pilihan
+              </button>
+            )}
+            <SaveButton onClick={handleUpload} status={saveStatus} disabled={purging}>Upload</SaveButton>
+          </div>
         </div>
       </div>
     </div>

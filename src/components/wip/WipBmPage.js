@@ -29,7 +29,7 @@ import {
 } from './WipBits';
 import { WipProgressModal } from './WipModals';
 
-const EMPTY = { q: '', pemesan: '', area: '', tier: '', progMode: 'show', progVals: [], spoMode: '', hideTanpaKertas: false, kurang5: false, from: '', to: '', card: '' };
+const EMPTY = { q: '', pemesan: '', area: '', finishing: '', tier: '', progMode: 'show', progVals: [], spoMode: '', hideTanpaKertas: false, kurang5: false, from: '', to: '', card: '' };
 
 const DEFAULT_KEYS = [
   'aksi', 'urgent', 'no_subrpo', 'no_spo', 'nama_order', 'umur_wip', 'kekurangan_bj', 'persen_kurang',
@@ -70,9 +70,9 @@ export default function WipBmPage({ urgentOnly = false }) {
 
   const scoped = useMemo(() => (urgentOnly ? rows.filter((r) => r.urgent) : rows), [rows, urgentOnly]);
 
-  // halaman urgent hanya memakai search, area, pemesan
+  // halaman urgent memakai search, area, finishing, pemesan
   const fEff = useMemo(
-    () => (urgentOnly ? { q: f.q, area: f.area, pemesan: f.pemesan } : f),
+    () => (urgentOnly ? { q: f.q, area: f.area, finishing: f.finishing, pemesan: f.pemesan } : f),
     [f, urgentOnly]
   );
 
@@ -149,6 +149,7 @@ export default function WipBmPage({ urgentOnly = false }) {
         if (f.kurang5) filters.push('Kurang <= 5%');
       }
       if (f.area) filters.push(`Area: ${f.area}`);
+      if (f.finishing) filters.push(`Finishing: ${f.finishing}`);
       if (f.pemesan) filters.push(`Pemesan: ${f.pemesan}`);
       if (f.q) filters.push(`Cari: "${f.q}"`);
 
@@ -185,12 +186,13 @@ export default function WipBmPage({ urgentOnly = false }) {
         <WipFilterBar
           f={f} set={set} onReset={() => setF(EMPTY)}
           pemesanOpts={pemesanOpts} columns={allCols} cols={cols} toggleCol={toggleCol}
+          showFinishing
         />
       ) : (
         <WipFilterBar
           f={f} set={set} onReset={() => setF(EMPTY)}
           pemesanOpts={pemesanOpts} columns={allCols} cols={cols} toggleCol={toggleCol}
-          showTier showPeriod
+          showTier showFinishing showPeriod
           progresSlot={<ProgresFilter options={progOpts} mode={f.progMode} values={f.progVals} onChange={set} />}
           row1Extra={(
             <button type="button" className={`fbtn ${f.kurang5 ? 'on' : ''}`} onClick={() => set({ kurang5: !f.kurang5 })} title="Kekurangan oplah sampai 5%">
