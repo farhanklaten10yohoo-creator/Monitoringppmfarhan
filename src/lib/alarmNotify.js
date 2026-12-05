@@ -11,17 +11,23 @@ const MAX_LEN = 3500; // batas Telegram 4096 karakter per pesan, sisakan ruang
 export const jakartaToday = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
+// Paksa Next.js 14 tidak meng-cache request GET dari @supabase/supabase-js di Vercel Data Cache
+const noStoreFetch = (url, init) => fetch(url, { ...init, cache: 'no-store' });
+
 function admin(userToken) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (url && serviceKey) {
-    return createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    return createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: noStoreFetch },
+    });
   }
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (url && anonKey && userToken) {
     return createClient(url, anonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
-      global: { headers: { Authorization: `Bearer ${userToken}` } },
+      global: { fetch: noStoreFetch, headers: { Authorization: `Bearer ${userToken}` } },
     });
   }
   throw new Error('SUPABASE_SERVICE_ROLE_KEY belum diatur di .env.local / Vercel.');

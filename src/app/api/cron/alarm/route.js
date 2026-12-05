@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { runAlarmDigest } from '@/lib/alarmNotify';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 
 // Dipanggil otomatis oleh Vercel Cron (lihat vercel.json). Vercel menyertakan
 // "Authorization: Bearer <CRON_SECRET>" jika variabel CRON_SECRET diisi.

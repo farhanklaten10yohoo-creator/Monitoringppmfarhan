@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import { runAlarmDigest, sendTest } from '@/lib/alarmNotify';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 
 // Dipanggil dari tombol di aplikasi. Hanya user yang sedang login (token Supabase valid) yang boleh.
 export async function POST(request) {

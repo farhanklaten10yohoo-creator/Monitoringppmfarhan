@@ -101,8 +101,9 @@ export async function setAlarmDone(id, selesai) {
   if (error) throw error;
 }
 export async function deleteAlarm(id) {
-  const { error } = await supabase.from('alarm_spo').delete().eq('id', id);
+  const { data, error } = await supabase.from('alarm_spo').delete().eq('id', id).select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error('Alarm gagal dihapus dari database (periksa izin hapus tabel alarm_spo).');
 }
 // info SPO (deadline dll) untuk daftar alarm -> { [no_spo]: baris }
 export async function getSpoInfo(nos) {
