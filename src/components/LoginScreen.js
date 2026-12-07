@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Eye, EyeOff, LogIn, Loader2, Check, CircleAlert } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { USERNAME_EMAIL_DOMAIN } from '@/lib/config';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import BrandMark from '@/components/BrandMark';
 
@@ -77,17 +76,33 @@ export default function LoginScreen({ onHold = () => {} }) {
     setPhase('loading');
     onHold(true); // jangan pindah ke aplikasi dulu walau sesi sudah terbentuk
 
-    const email = `${username.trim().toLowerCase()}@${USERNAME_EMAIL_DOMAIN}`;
-    const [{ error: authError }] = await Promise.all([
-      supabase.auth.signInWithPassword({ email, password }),
+    const [res] = await Promise.all([
+      fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), password }),
+      }).then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
+        .catch(() => ({ ok: false, data: { error: 'Gagal menghubungi server. Coba lagi.' } })),
       sleep(450), // spinner tampil sebentar supaya terasa prosesnya
     ]);
 
-    if (authError) {
+    if (!res.ok || !res.data?.access_token || !res.data?.refresh_token) {
       setPhase('idle');
-      setError('Akses ditolak. Username atau password salah.');
+      setError(res.data?.error || 'Akses ditolak. Username atau password salah.');
       setShakeKey((k) => k + 1);
       setTimeout(() => { passRef.current?.focus(); passRef.current?.select(); }, 60);
+      onHold(false);
+      return;
+    }
+
+    const { error: sessError } = await supabase.auth.setSession({
+      access_token: res.data.access_token,
+      refresh_token: res.data.refresh_token,
+    });
+    if (sessError) {
+      setPhase('idle');
+      setError('Gagal memulai sesi login. Coba lagi.');
+      setShakeKey((k) => k + 1);
       onHold(false);
       return;
     }
