@@ -1,8 +1,9 @@
 'use client';
 import './spo.css';
-import { ChevronDown, Eye, Plus, RefreshCw, Search, SquarePen } from 'lucide-react';
+import { ChevronDown, Eye, Plus, RefreshCw, SquarePen } from 'lucide-react';
 import Dropdown from '@/components/ui/Dropdown';
 import FilterDropdown from '@/components/ui/FilterDropdown';
+import SearchInput from '@/components/ui/SearchInput';
 import DateField from '@/components/ui/DateField';
 import CountUp from '@/components/ui/CountUp';
 import { AREA_OPTIONS } from '@/lib/config';
@@ -62,10 +63,7 @@ export function SpoFilterBar({ f, set, onReset, pemesanOpts, columns, cols, togg
   const resetBtn = <button className="reset" onClick={onReset}><RefreshCw size={14} /> RESET FILTER</button>;
   return (
     <div className="filterbar">
-      <label className="search narrow">
-        <Search size={16} />
-        <input placeholder="No Spo, Nama Order, Pemesan,..." value={f.q} onChange={(e) => set({ q: e.target.value })} />
-      </label>
+      <SearchInput className="search narrow" placeholder="No Spo, Nama Order, Pemesan,..." value={f.q} onChange={(v) => set({ q: v })} />
       <div className="fgrid">
         <div className="frow">
           <FilterDropdown label="PEMESAN" options={pemesanOpts} value={f.pemesan} onChange={(v) => set({ pemesan: v })} minWidth={280} />

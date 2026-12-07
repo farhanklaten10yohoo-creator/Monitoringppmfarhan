@@ -1,8 +1,9 @@
 'use client';
 import './bt.css';
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import DataTable from '@/components/ui/DataTable';
+import SearchInput from '@/components/ui/SearchInput';
 import { deleteMaster, listMaster, friendlyError } from '@/lib/bt';
 import { usePersistedState } from '@/lib/usePersistedState';
 import MasterAddModal from './MasterAddModal';
@@ -55,7 +56,7 @@ export default function BtMasterPage() {
   return (
     <div className="mon">
       <div className="filterbar">
-        <label className="search narrow"><Search size={16} /><input placeholder="Kategori, Kode, Nama Barang.." value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <SearchInput className="search narrow" placeholder="Kategori, Kode, Nama Barang.." value={q} onChange={setQ} />
         <button className="btn-green right" onClick={() => setShowAdd(true)}><Plus size={18} /> TAMBAH<br />MASTER</button>
       </div>
 

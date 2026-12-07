@@ -1,9 +1,10 @@
 'use client';
 import './bt.css';
 import { useEffect, useMemo, useState } from 'react';
-import { Search, RefreshCw, ChevronDown, ClipboardList, CircleAlert, CircleCheck, FileSpreadsheet } from 'lucide-react';
+import { RefreshCw, ChevronDown, ClipboardList, CircleAlert, CircleCheck, FileSpreadsheet } from 'lucide-react';
 import Dropdown from '@/components/ui/Dropdown';
 import FilterDropdown from '@/components/ui/FilterDropdown';
+import SearchInput from '@/components/ui/SearchInput';
 import DataTable from '@/components/ui/DataTable';
 import BtStatCard from './BtStatCard';
 import { listBtMonitoring, friendlyError } from '@/lib/bt';
@@ -116,10 +117,7 @@ export default function BtMonitoringPage() {
   return (
     <div className="mon">
       <div className="filterbar">
-        <label className="search narrow">
-          <Search size={16} />
-          <input placeholder="No Spo, Nama Order, Pemesan,..." value={f.q} onChange={(e) => set({ q: e.target.value })} />
-        </label>
+        <SearchInput className="search narrow" placeholder="No Spo, Nama Order, Pemesan,..." value={f.q} onChange={(v) => set({ q: v })} />
         <div className="fgrid">
           <div className="frow">
             <FilterDropdown label="PEMESAN" options={pemesanOpts} value={f.pemesan} onChange={(v) => set({ pemesan: v })} minWidth={280} />

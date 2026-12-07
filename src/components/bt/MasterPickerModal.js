@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import DataTable from '@/components/ui/DataTable';
+import SearchInput from '@/components/ui/SearchInput';
 import { listMaster, friendlyError } from '@/lib/bt';
 import MasterAddModal from './MasterAddModal';
 
@@ -43,7 +44,7 @@ export default function MasterPickerModal({ onClose, onPick }) {
 
           <div className="m-head-row">
             <button className="btn-green big" onClick={() => setShowAdd(true)}><Plus size={18} /> TAMBAH</button>
-            <label className="m-search"><Search size={18} /><input placeholder="Pencarian kode barang" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+            <SearchInput className="m-search" iconSize={18} placeholder="Pencarian kode barang" value={q} onChange={setQ} />
           </div>
 
           <DataTable plain fixedSize={8} columns={COLUMNS} rows={filtered} loading={loading} error={error}

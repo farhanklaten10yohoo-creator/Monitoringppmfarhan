@@ -1,8 +1,9 @@
 'use client';
 import './wip.css';
-import { Check, ChevronDown, Flame, RefreshCw, Search } from 'lucide-react';
+import { Check, ChevronDown, Flame, RefreshCw } from 'lucide-react';
 import Dropdown from '@/components/ui/Dropdown';
 import FilterDropdown from '@/components/ui/FilterDropdown';
+import SearchInput from '@/components/ui/SearchInput';
 import DateField from '@/components/ui/DateField';
 import CountUp from '@/components/ui/CountUp';
 import { AREA_OPTIONS, FINISHING_OPTIONS } from '@/lib/config';
@@ -149,10 +150,7 @@ export function WipFilterBar({
   ) : null;
   return (
     <div className="filterbar">
-      <label className="search narrow">
-        <Search size={16} />
-        <input placeholder="No. SUBRPO, No SPO, Nama Order, Pemesan..." value={f.q} onChange={(e) => set({ q: e.target.value })} />
-      </label>
+      <SearchInput className="search narrow" placeholder="No. SUBRPO, No SPO, Nama Order, Pemesan..." value={f.q} onChange={(v) => set({ q: v })} />
 
       <div className="fgrid">
         <div className="frow">

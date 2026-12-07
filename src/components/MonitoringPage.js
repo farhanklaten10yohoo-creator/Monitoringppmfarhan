@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, RefreshCw, ChevronDown, CircleX, CircleAlert, CircleCheck, Pencil, EyeOff, X, Trash2, RefreshCcw, Package, ArrowUp, ArrowDown, ArrowUpDown, FileSpreadsheet } from 'lucide-react';
+import { RefreshCw, ChevronDown, CircleX, CircleAlert, CircleCheck, Pencil, EyeOff, X, Trash2, RefreshCcw, Package, ArrowUp, ArrowDown, ArrowUpDown, FileSpreadsheet } from 'lucide-react';
+import SearchInput from '@/components/ui/SearchInput';
 import SwitchToggle from '@/components/ui/SwitchToggle';
 import { loadMonitoringData, deleteProgress, getOrderExtraInfo } from '@/lib/data';
 import { enrich, fmtDate, fmtNum, fmtUpdate, todayISO } from '@/lib/utils';
@@ -292,10 +293,7 @@ export default function MonitoringPage() {
     <div className="mon">
       {/* ===== FILTER BAR ===== */}
       <div className="filterbar">
-        <div className="search">
-          <Search size={16} />
-          <input placeholder="No Spo, Nama Order, Pemesan" value={f.q} onChange={(e) => set({ q: e.target.value })} />
-        </div>
+        <SearchInput placeholder="No Spo, Nama Order, Pemesan" value={f.q} onChange={(v) => set({ q: v })} />
 
         <div className="fgrid">
           <div className="frow">
