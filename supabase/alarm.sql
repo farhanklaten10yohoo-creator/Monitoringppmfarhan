@@ -12,8 +12,11 @@ create table if not exists public.alarm_spo (
   updated_at  timestamptz not null default now()
 );
 
--- penanda: kapan pengingat Telegram terakhir dikirim (supaya tidak terkirim dobel di hari yang sama)
+-- penanda: kapan pengingat Telegram/WA terakhir dikirim (supaya tidak terkirim dobel di hari yang sama)
 alter table public.alarm_spo add column if not exists notified_on date;
+
+-- jadwal bebas: tanggal mulai aktifnya pengingat (tidak harus terikat pada deadline SPO)
+alter table public.alarm_spo add column if not exists remind_from date;
 
 -- izin akses tabel untuk user yang sudah login (tanpa ini muncul "permission denied for table alarm_spo")
 grant select, insert, update, delete on table public.alarm_spo to authenticated;

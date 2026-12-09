@@ -89,9 +89,17 @@ export async function listAlarms() {
   if (error) throw error;
   return data;
 }
-// satu SPO = satu alarm; menyimpan ulang akan memperbarui H- dan mengaktifkan kembali
-export async function addAlarm({ no_spo, h_minus, catatan }) {
-  const row = { no_spo, h_minus, catatan: catatan || null, selesai: false, updated_at: new Date().toISOString() };
+// satu SPO = satu alarm; menyimpan ulang akan memperbarui tanggal aktif (remind_from) dan mengaktifkan kembali
+export async function addAlarm({ no_spo, remind_from, h_minus = 0, catatan }) {
+  const row = {
+    no_spo,
+    remind_from: remind_from || null,
+    h_minus: Number.isFinite(Number(h_minus)) ? Number(h_minus) : 0,
+    catatan: catatan || null,
+    selesai: false,
+    notified_on: null,
+    updated_at: new Date().toISOString(),
+  };
   const { data, error } = await supabase.from('alarm_spo').upsert(row, { onConflict: 'no_spo' }).select().single();
   if (error) throw error;
   return data;

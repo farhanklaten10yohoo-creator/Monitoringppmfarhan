@@ -1,7 +1,7 @@
 // KHUSUS SERVER (dipakai oleh route API). Jangan di-import dari komponen client:
 // file ini memakai SUPABASE_SERVICE_ROLE_KEY, token bot Telegram, dan token Fonnte yang tidak boleh sampai ke browser.
 import { createClient } from '@supabase/supabase-js';
-import { diffDays, deadlineBasis, fmtLong } from './utils';
+import { diffDays, deadlineBasis, addDaysISO, fmtLong } from './utils';
 
 const SPO_COLS = 'no_spo,nama_order,deadline,deadline_revisi';
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -87,14 +87,19 @@ function tanggalPanjang(iso) {
   return `${HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${fmtLong(iso)}`;
 }
 
-function itemText({ a, info, basis, diff }, mode = 'html') {
-  const icon = diff <= 0 ? '🔴' : diff <= 3 ? '🟠' : '🟡';
-  const sisa = diff < 0 ? `Terlewat ${-diff} hari` : diff === 0 ? 'Deadline HARI INI' : `${diff} hari lagi`;
+function itemText({ a, info, basis, start, diff }, mode = 'html') {
+  const icon = diff !== null ? (diff <= 0 ? '🔴' : diff <= 3 ? '🟠' : '🟡') : '🟠';
   const bold = (s) => (mode === 'wa' ? `*${s}*` : `<b>${esc(s)}</b>`);
   const plain = (s) => (mode === 'wa' ? String(s ?? '') : esc(s));
-  const lines = [`${icon} ${bold(a.no_spo)} (H-${a.h_minus})`];
+  const tag = a.remind_from ? `Aktif ${fmtLong(a.remind_from)}` : `H-${a.h_minus ?? 0}`;
+  const lines = [`${icon} ${bold(a.no_spo)} (${tag})`];
   if (info?.nama_order) lines.push(plain(info.nama_order));
-  lines.push(`Deadline ${fmtLong(basis)} · ${bold(sisa)}`);
+  if (basis && diff !== null) {
+    const sisa = diff < 0 ? `Terlewat ${-diff} hari` : diff === 0 ? 'Deadline HARI INI' : `${diff} hari lagi`;
+    lines.push(`Deadline ${fmtLong(basis)} · ${bold(sisa)}`);
+  } else if (start) {
+    lines.push(`Pengingat aktif sejak ${fmtLong(start)}`);
+  }
   if (a.catatan) lines.push(`Catatan: ${plain(a.catatan)}`);
   return lines.join('\n');
 }
@@ -136,15 +141,19 @@ export async function runAlarmDigest({ force = false, channel = 'all', userToken
 
   const due = [];
   for (const a of alarms) {
-    const info = infoOf[a.no_spo];
+    const info = infoOf[a.no_spo] || null;
     const basis = info ? deadlineBasis(info) : null;
-    if (!basis) continue;
-    const diff = diffDays(today, basis);
-    if (diff <= a.h_minus) due.push({ a, info, basis, diff });
+    const start = a.remind_from || (basis ? addDaysISO(basis, -(a.h_minus ?? 0)) : null);
+    if (!start) continue;
+    if (today >= start) {
+      const diff = basis ? diffDays(today, basis) : null;
+      due.push({ a, info, basis, start, diff });
+    }
   }
   if (!due.length) return { sent: 0, due: 0, message: 'Belum ada alarm yang masuk waktu peringatan.' };
 
-  const todo = (force ? due : due.filter((d) => d.a.notified_on !== today)).sort((x, y) => x.diff - y.diff);
+  const todo = (force ? due : due.filter((d) => d.a.notified_on !== today))
+    .sort((x, y) => (x.diff ?? 9999) - (y.diff ?? 9999) || (x.start || '').localeCompare(y.start || ''));
   if (!todo.length) return { sent: 0, due: due.length, message: 'Peringatan hari ini sudah terkirim.' };
 
   const wantTg = channel === 'telegram' || (channel === 'all' && hasTelegram());

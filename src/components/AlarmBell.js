@@ -3,31 +3,49 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BellRing, Check, Plus, Trash2, X, CalendarClock, TriangleAlert, Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Dropdown from '@/components/ui/Dropdown';
+import DateField from '@/components/ui/DateField';
 import SaveButton from '@/components/ui/SaveButton';
 import { listAlarms, addAlarm, setAlarmDone, deleteAlarm, getSpoInfo, searchSpo, findSpoExact, notifyAlarm } from '@/lib/data';
 import { todayISO, diffDays, deadlineBasis, addDaysISO, fmtLong } from '@/lib/utils';
 
-const H_PRESETS = [0, 1, 3, 7, 14];
-const H_MAX = 365;
+const DATE_PRESETS = [
+  { days: 0, label: 'Hari ini' },
+  { days: 1, label: 'Besok' },
+  { days: 3, label: '+3 hari' },
+  { days: 7, label: '+7 hari' },
+  { days: 14, label: '+14 hari' },
+];
 
-/** Hitung status satu alarm. due = sudah waktunya diperingatkan (H- tercapai atau sudah lewat deadline) */
+/** Hitung status satu alarm. Prioritas pakai tanggal aktif bebas (remind_from); fallback ke H- untuk data lama. */
 function evalAlarm(a, info, today) {
   const basis = info ? deadlineBasis(info) : null;
-  if (!basis) return { kind: 'unknown', rank: 3, basis: null, diff: null, label: 'Deadline SPO tidak ditemukan' };
-  const diff = diffDays(today, basis);
-  const from = addDaysISO(basis, -a.h_minus);
-  if (a.selesai) return { kind: 'done', rank: 4, basis, diff, from, label: 'Selesai' };
-  if (diff <= a.h_minus) {
-    const label = diff < 0 ? `Terlewat ${-diff} hari` : diff === 0 ? 'Deadline hari ini' : `${diff} hari lagi`;
-    return { kind: 'due', tone: diff <= 0 ? 'late' : 'warn', rank: 0, basis, diff, from, label };
+  const diff = basis ? diffDays(today, basis) : null;
+  const from = a.remind_from || (basis ? addDaysISO(basis, -(a.h_minus ?? 0)) : null);
+  const badge = a.remind_from ? `Aktif ${fmtLong(a.remind_from)}` : `H-${a.h_minus ?? 0}`;
+
+  if (a.selesai) return { kind: 'done', rank: 4, basis, diff, from, badge, label: 'Selesai' };
+  if (!from) return { kind: 'unknown', rank: 3, basis, diff, from: null, badge, label: 'Jadwal pengingat belum ditentukan' };
+
+  if (today >= from) {
+    const dlLabel = diff === null
+      ? (from === today ? 'Aktif hari ini' : `Aktif sejak ${fmtLong(from)}`)
+      : diff < 0 ? `Terlewat ${-diff} hari` : diff === 0 ? 'Deadline hari ini' : `${diff} hari lagi`;
+    const tone = diff !== null && diff <= 0 ? 'late' : 'warn';
+    return { kind: 'due', tone, rank: 0, basis, diff, from, badge, label: dlLabel };
   }
-  return { kind: 'wait', rank: 1, basis, diff, from, label: `Muncul ${fmtLong(from)}` };
+
+  const waitDays = diffDays(today, from);
+  const waitLabel = waitDays === 1 ? 'Aktif besok' : `Aktif ${fmtLong(from)} (${waitDays} hari lagi)`;
+  return { kind: 'wait', rank: 1, basis, diff, from, badge, label: waitLabel };
 }
 
 function friendlyErr(e) {
   const msg = e?.message || '';
   if (e?.code === '42P01' || e?.code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) {
     return 'Tabel alarm belum dibuat. Jalankan file supabase/alarm.sql di Supabase (SQL Editor).';
+  }
+  if (e?.code === '42703' || /remind_from/i.test(msg)) {
+    return 'Kolom jadwal baru (remind_from) belum ada. Jalankan ulang file supabase/alarm.sql di Supabase (SQL Editor).';
   }
   return msg || 'Terjadi kesalahan.';
 }
@@ -60,7 +78,7 @@ export default function AlarmBell() {
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState(null);
   const [sugg, setSugg] = useState([]);
-  const [h, setH] = useState(3);
+  const [remindFrom, setRemindFrom] = useState(() => todayISO());
   const [catatan, setCatatan] = useState('');
   const [saveStatus, setSaveStatus] = useState('idle');
   const [formErr, setFormErr] = useState('');
@@ -100,7 +118,7 @@ export default function AlarmBell() {
 
   const view = alarms
     .map((a) => ({ a, ev: evalAlarm(a, info[a.no_spo], today) }))
-    .sort((x, y) => x.ev.rank - y.ev.rank || (x.ev.diff ?? 9999) - (y.ev.diff ?? 9999));
+    .sort((x, y) => x.ev.rank - y.ev.rank || (x.ev.from || '9999').localeCompare(y.ev.from || '9999') || (x.ev.diff ?? 9999) - (y.ev.diff ?? 9999));
   const due = view.filter((v) => v.ev.kind === 'due');
 
   // saran No SPO saat mengetik
@@ -113,20 +131,18 @@ export default function AlarmBell() {
   }, [q, picked, showForm]);
 
   const closeForm = () => {
-    setShowForm(false); setQ(''); setPicked(null); setSugg([]); setH(3); setCatatan('');
+    setShowForm(false); setQ(''); setPicked(null); setSugg([]); setRemindFrom(todayISO()); setCatatan('');
     setFormErr(''); setSaveStatus('idle');
   };
 
   async function save() {
     if (!q.trim()) return setFormErr('Isi No SPO dulu.');
-    const hh = Number(h);
-    if (!Number.isInteger(hh) || hh < 0 || hh > H_MAX) return setFormErr(`H- harus angka bulat 0 sampai ${H_MAX}.`);
+    if (!remindFrom) return setFormErr('Pilih tanggal mulai aktif pengingat.');
     setSaveStatus('saving'); setFormErr('');
     try {
-      const row = picked || (await findSpoExact(q.trim()));
-      if (!row) { setFormErr('No SPO tidak ditemukan di data order. Pilih dari saran yang muncul.'); setSaveStatus('idle'); return; }
-      if (!deadlineBasis(row)) { setFormErr('SPO ini belum punya deadline, alarm tidak bisa dihitung.'); setSaveStatus('idle'); return; }
-      await addAlarm({ no_spo: row.no_spo, h_minus: hh, catatan: catatan.trim() });
+      const row = picked || (await findSpoExact(q.trim()).catch(() => null));
+      const noSpo = row ? row.no_spo : q.trim().toUpperCase();
+      await addAlarm({ no_spo: noSpo, remind_from: remindFrom, h_minus: 0, catatan: catatan.trim() });
       await load();
       setSaveStatus('success');
       window.setTimeout(closeForm, 720);
@@ -160,10 +176,15 @@ export default function AlarmBell() {
 
   // pratinjau di form
   const basis = picked ? deadlineBasis(picked) : null;
-  const preview = picked
-    ? (basis
-      ? { diff: diffDays(today, basis), from: addDaysISO(basis, -(Number(h) || 0)), basis }
-      : { none: true })
+  const startDiff = remindFrom ? diffDays(today, remindFrom) : null;
+  const preview = (picked || remindFrom)
+    ? {
+        basis,
+        diff: basis ? diffDays(today, basis) : null,
+        from: remindFrom,
+        activeNow: remindFrom ? today >= remindFrom : false,
+        startDiff,
+      }
     : null;
 
   return (
@@ -200,7 +221,7 @@ export default function AlarmBell() {
                       {ev.kind === 'due' ? <TriangleAlert size={15} /> : ev.kind === 'done' ? <Check size={15} strokeWidth={3} /> : ev.kind === 'wait' ? <CalendarClock size={15} /> : <TriangleAlert size={15} />}
                     </span>
                     <div className="alarm-body">
-                      <div className="alarm-top"><b className="alarm-spo">{a.no_spo}</b><span className="alarm-h">H-{a.h_minus}</span></div>
+                      <div className="alarm-top"><b className="alarm-spo">{a.no_spo}</b><span className="alarm-h">{ev.badge}</span></div>
                       {info[a.no_spo]?.nama_order && <div className="alarm-name">{info[a.no_spo].nama_order}</div>}
                       <div className={`alarm-meta ${ev.tone || ''}`}>
                         {ev.basis ? <>Deadline {fmtLong(ev.basis)} &middot; {ev.label}</> : ev.label}
@@ -268,25 +289,40 @@ export default function AlarmBell() {
               </div>
             )}
 
-            <div className="alarm-field-label">Ingatkan mulai</div>
+            <div className="alarm-field-label">Aktifkan pengingat mulai tanggal</div>
             <div className="h-row">
-              {H_PRESETS.map((n) => (
-                <button key={n} type="button" className={`h-chip ${Number(h) === n ? 'on' : ''}`} onClick={() => setH(n)}>H-{n}</button>
-              ))}
-              <span className="h-custom">
-                <span>H-</span>
-                <input type="number" min={0} max={H_MAX} value={h} onChange={(e) => setH(e.target.value === '' ? '' : Math.max(0, Math.min(H_MAX, Math.floor(Number(e.target.value)))))} aria-label="Jumlah hari sebelum deadline" />
-              </span>
+              {DATE_PRESETS.map((p) => {
+                const iso = addDaysISO(today, p.days);
+                return (
+                  <button key={p.days} type="button" className={`h-chip ${remindFrom === iso ? 'on' : ''}`} onClick={() => setRemindFrom(iso)}>
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="alarm-date-wrap">
+              <DateField value={remindFrom} onChange={setRemindFrom} placeholder="Pilih tanggal aktif pengingat" />
             </div>
 
             {preview && (
-              <div className={`alarm-preview ${preview.none ? 'bad' : ''}`}>
-                {preview.none ? 'SPO ini belum punya deadline.' : (
-                  <>
-                    <div><b>{picked.nama_order}</b></div>
-                    <div>Deadline {fmtLong(preview.basis)} ({relText(preview.diff)})</div>
-                    <div>Peringatan muncul mulai <b>{fmtLong(preview.from)}</b>{preview.diff <= (Number(h) || 0) ? ' (sudah aktif sekarang)' : ''}</div>
-                  </>
+              <div className="alarm-preview">
+                {picked && <div><b>{picked.nama_order}</b></div>}
+                {picked && (
+                  <div>
+                    {preview.basis
+                      ? <>Deadline {fmtLong(preview.basis)} ({relText(preview.diff)})</>
+                      : 'SPO belum memiliki deadline — pengingat tetap bisa dijadwalkan.'}
+                  </div>
+                )}
+                {preview.from && (
+                  <div>
+                    Peringatan aktif mulai <b>{fmtLong(preview.from)}</b>
+                    {preview.activeNow
+                      ? ' (aktif sekarang)'
+                      : preview.startDiff === 1
+                        ? ' (besok)'
+                        : ` (${preview.startDiff} hari lagi)`}
+                  </div>
                 )}
               </div>
             )}
@@ -317,9 +353,11 @@ export default function AlarmBell() {
                 <div key={a.id} className={`alarm-item due ${ev.tone}`}>
                   <span className="alarm-ic"><TriangleAlert size={15} /></span>
                   <div className="alarm-body">
-                    <div className="alarm-top"><b className="alarm-spo">{a.no_spo}</b><span className="alarm-h">H-{a.h_minus}</span></div>
+                    <div className="alarm-top"><b className="alarm-spo">{a.no_spo}</b><span className="alarm-h">{ev.badge}</span></div>
                     {info[a.no_spo]?.nama_order && <div className="alarm-name">{info[a.no_spo].nama_order}</div>}
-                    <div className={`alarm-meta ${ev.tone}`}>Deadline {fmtLong(ev.basis)} &middot; {ev.label}</div>
+                    <div className={`alarm-meta ${ev.tone}`}>
+                      {ev.basis ? <>Deadline {fmtLong(ev.basis)} &middot; {ev.label}</> : ev.label}
+                    </div>
                     {a.catatan && <div className="alarm-note">{a.catatan}</div>}
                   </div>
                 </div>

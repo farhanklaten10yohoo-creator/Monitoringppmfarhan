@@ -16,10 +16,7 @@ export default function WipInfoCard({ row, onClose, onEdit, onClearProgress }) {
     <div className="info-card wip-info">
       <div className="info-top">
         <div className="info-id">
-          <div className="wip-info-head">
-            <span className="info-spo">{row.no_subrpo}</span>
-            {row.no_spo && <span className="wip-spo-chip">SPO: {row.no_spo}</span>}
-          </div>
+          <div className="info-spo">{row.no_spo || '-'}</div>
           <div className="info-name" title={row.nama_order || ''}>{row.nama_order || '-'}</div>
           {row.pemesan && <div className="info-sub" title={row.pemesan}>{row.pemesan}</div>}
         </div>

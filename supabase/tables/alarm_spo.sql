@@ -11,6 +11,7 @@ create table if not exists public.alarm_spo (
   created_at timestamp with time zone not null default now(),
   updated_at timestamp with time zone not null default now(),
   notified_on date,
+  remind_from date,
   constraint alarm_spo_pkey PRIMARY KEY (id),
   constraint alarm_spo_no_spo_key UNIQUE (no_spo),
   constraint alarm_spo_h_minus_check CHECK (((h_minus >= 0) AND (h_minus <= 365)))
