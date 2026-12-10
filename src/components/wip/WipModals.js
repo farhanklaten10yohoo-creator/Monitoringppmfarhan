@@ -9,7 +9,6 @@ import { KOMPONEN_STATUS_OPTIONS, friendlyWipError, saveWipProgress } from '@/li
 /** Modal input progres WIP. Bisa dibuka untuk SUBRPO tertentu atau kosong (cari SUBRPO dulu). */
 export function WipProgressModal({ open, rows = [], initialSubrpo = '', onClose, onSaved }) {
   const [subrpo, setSubrpo] = useState('');
-  const [kategori, setKategori] = useState('');
   const [detail, setDetail] = useState('');
   const [targetDate, setTargetDate] = useState('');
   const [targetKet, setTargetKet] = useState('');
@@ -39,7 +38,6 @@ export function WipProgressModal({ open, rows = [], initialSubrpo = '', onClose,
 
   function fillFromRow(r) {
     const normP = (v) => (String(v || '').toUpperCase() === 'SELESAI' ? 'V' : v || '-');
-    setKategori(r?.kategori_progres || '');
     setDetail(r?.detail_progres || '');
     setTargetDate(r?.target_selesai || '');
     setTargetKet(r?.target_ket || '');
@@ -75,7 +73,6 @@ export function WipProgressModal({ open, rows = [], initialSubrpo = '', onClose,
     const T = (v) => v.trim().toUpperCase() || null;
     try {
       await saveWipProgress(match.no_subrpo, {
-        kategori_progres: T(kategori),
         detail_progres: T(detail),
         target_selesai: targetDate || null,
         target_ket: T(targetKet),
@@ -142,15 +139,9 @@ export function WipProgressModal({ open, rows = [], initialSubrpo = '', onClose,
             )}
           </div>
 
-          <div className="wip-grid-2 wip-form-sec">
-            <div>
-              <label className="wip-label">PROGRES UTAMA</label>
-              <input className="field" placeholder="Isikan progres utama di sini..." value={kategori} onChange={(e) => setKategori(e.target.value)} />
-            </div>
-            <div>
-              <label className="wip-label">DETAIL PROGRES</label>
-              <input className="field" placeholder="Isikan detail progres di sini..." value={detail} onChange={(e) => setDetail(e.target.value)} />
-            </div>
+          <div className="wip-form-sec">
+            <label className="wip-label">PROGRES</label>
+            <input className="field" placeholder="Isikan progres di sini..." value={detail} onChange={(e) => setDetail(e.target.value)} />
           </div>
 
           <div className="wip-grid-2 wip-form-sec">

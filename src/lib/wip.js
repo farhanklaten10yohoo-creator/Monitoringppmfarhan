@@ -197,14 +197,18 @@ export async function clearWipProgress(no_subrpo) {
 
 const up = (v) => String(v || '').trim().toUpperCase();
 
-export const isBatalSpo = (r) => up(r.kategori_progres) === 'BATAL SPO';
+export const isBatalSpo = (r) => up(r.detail_progres) === 'BATAL SPO' || up(r.kategori_progres) === 'BATAL SPO';
 
 /** Cek apakah No SPO sudah lengkap (mis. 359/PRO/10/2024 atau 06-OC-X-25-08) vs tidak lengkap (hanya kode seperti OL, EKS, OG, PWJ, atau kosong) */
 export const isCompleteSpo = (no_spo) => /^\d+\s*[\/\-]\s*[A-Za-z0-9]+/.test(String(no_spo || '').trim());
 export const isIncompleteSpo = (r) => !isCompleteSpo(r?.no_spo);
 
 /** SPO yang dianggap CLOSED: progres CLOSE/CLOSED, status closing sistem CLOSE/CLOSED, atau sudah tidak ada di tarikan terbaru */
-export const isClosedRow = (r) => up(r.kategori_progres).startsWith('CLOSE') || up(r.status_closing).startsWith('CLOSE') || r.is_active === false;
+export const isClosedRow = (r) =>
+  up(r.detail_progres).startsWith('CLOSE') ||
+  up(r.kategori_progres).startsWith('CLOSE') ||
+  up(r.status_closing).startsWith('CLOSE') ||
+  r.is_active === false;
 
 const partOk = (v) => !v || v === '-' || up(v) === 'V';
 
@@ -252,7 +256,7 @@ export function filterWipRows(rows, f) {
 export const uniqueWipSorted = (rows, key) =>
   [...new Set(rows.map((r) => r[key]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'id'));
 
-/** Daftar pilihan progres utama (termasuk "(BELUM DIISI)") dari data */
+/** Daftar pilihan progres utama (dari kolom kategori_progres, termasuk "(BELUM DIISI)") */
 export const progresOptions = (rows) => {
   const list = uniqueWipSorted(rows, 'kategori_progres').filter((x) => x !== '?');
   return rows.some((r) => progresKey(r) === PROGRES_KOSONG) ? [PROGRES_KOSONG, ...list] : list;

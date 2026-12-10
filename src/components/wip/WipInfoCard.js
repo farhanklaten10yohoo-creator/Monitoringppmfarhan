@@ -1,7 +1,7 @@
 'use client';
 import { Pencil, Trash2, X } from 'lucide-react';
 import { fmtNum, fmtUpdate } from '@/lib/utils';
-import { WipAgeBadge, WipKategoriBadge, WipTargetCell } from './WipBits';
+import { WipAgeBadge, WipTargetCell } from './WipBits';
 
 /** Kartu informasi SUBRPO terpilih (hanya dipakai di Dashboard) */
 export default function WipInfoCard({ row, onClose, onEdit, onClearProgress }) {
@@ -32,7 +32,7 @@ export default function WipInfoCard({ row, onClose, onEdit, onClearProgress }) {
           </b>
         </div>
         <div title={row.detail_progres || ''}>
-          <small>Detail Posisi</small>
+          <small>Progres</small>
           <b>{row.detail_progres || '-'}</b>
         </div>
         <div title={row.target_selesai || row.target_ket || ''}>
@@ -43,7 +43,6 @@ export default function WipInfoCard({ row, onClose, onEdit, onClearProgress }) {
 
       <div className="info-foot">
         <WipAgeBadge row={row} />
-        <WipKategoriBadge value={row.kategori_progres} />
         <span className="info-cp" title={row.pic || ''}>
           <b>PIC:</b> {row.pic || '-'}
         </span>

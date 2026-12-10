@@ -16,7 +16,7 @@ import {
   progresOptions,
   uniqueWipSorted,
 } from '@/lib/wip';
-import { ProgresFilter, WipAgeBadge, WipFilterBar, WipKategoriBadge, WipKurangCell, WipStatCard, WipTargetCell } from './WipBits';
+import { ProgresFilter, WipAgeBadge, WipFilterBar, WipKurangCell, WipStatCard, WipTargetCell } from './WipBits';
 import WipInfoCard from './WipInfoCard';
 import { WipProgressModal } from './WipModals';
 
@@ -25,7 +25,7 @@ const EMPTY = { q: '', pemesan: '', area: '', tier: '', progMode: 'show', progVa
 const DEFAULT_KEYS = [
   'aksi', 'no_subrpo', 'tgl_rp', 'no_spo', 'pemesan', 'nama_order',
   'oplah', 'tgl_kertas_pertama', 'umur_wip', 'total_barang_jadi', 'total_kirim',
-  'kekurangan_bj', 'persen_kurang', 'kategori_progres', 'detail_progres', 'pic', 'target_selesai', 'catatan',
+  'kekurangan_bj', 'persen_kurang', 'detail_progres', 'pic', 'target_selesai', 'catatan',
 ];
 
 export default function WipDashboardPage() {
@@ -99,8 +99,7 @@ export default function WipDashboardPage() {
     { key: 'status_closing', label: 'STATUS CLOSING' },
     { key: 'kekurangan_bj', label: 'KURANG BJ', type: 'num', render: (r) => <WipKurangCell value={r.kekurangan_bj} persen={r.persen_kurang} /> },
     { key: 'persen_kurang', label: '% KURANG', type: 'num', render: (r) => `${Number(r.persen_kurang || 0).toFixed(2)}%` },
-    { key: 'kategori_progres', label: 'PROGRES UTAMA', render: (r) => <WipKategoriBadge value={r.kategori_progres} /> },
-    { key: 'detail_progres', label: 'DETAIL PROGRES', align: 'left', truncate: 180 },
+    { key: 'detail_progres', label: 'PROGRES', align: 'left', truncate: 180 },
     { key: 'pic', label: 'PIC', align: 'left', truncate: 150 },
     { key: 'target_selesai', label: 'TARGET SELESAI', sortValue: (r) => r.target_selesai || r.target_ket || '', render: (r) => <WipTargetCell row={r} /> },
     { key: 'catatan', label: 'NOTE', align: 'left', truncate: 220 },

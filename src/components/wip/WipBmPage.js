@@ -21,7 +21,6 @@ import {
   WipAgeBadge,
   WipFilterBar,
   WipFlagButton,
-  WipKategoriBadge,
   WipKurangCell,
   WipPartBadge,
   WipStatCard,
@@ -33,7 +32,7 @@ const EMPTY = { q: '', pemesan: '', area: '', finishing: '', tier: '', progMode:
 
 const DEFAULT_KEYS = [
   'aksi', 'urgent', 'no_subrpo', 'no_spo', 'nama_order', 'umur_wip', 'kekurangan_bj', 'persen_kurang',
-  'kategori_progres', 'target_selesai', 'detail_progres', 'pic', 'bm_diusulkan',
+  'target_selesai', 'detail_progres', 'pic', 'bm_diusulkan',
   'status_cover', 'status_shbd', 'status_isi', 'mesin_cetak_bm', 'catatan', 'pengajuan_close', 'status_closing',
 ];
 
@@ -114,9 +113,8 @@ export default function WipBmPage({ urgentOnly = false }) {
     { key: 'umur_wip', label: 'UMUR WIP', type: 'num', render: (r) => <WipAgeBadge row={r} /> },
     { key: 'kekurangan_bj', label: 'KURANG BJ', type: 'num', render: (r) => <WipKurangCell value={r.kekurangan_bj} persen={r.persen_kurang} /> },
     { key: 'persen_kurang', label: '%', type: 'num', render: (r) => `${Number(r.persen_kurang || 0).toFixed(1)}%` },
-    { key: 'kategori_progres', label: 'PROGRES UTAMA', render: (r) => <WipKategoriBadge value={r.kategori_progres} /> },
     { key: 'target_selesai', label: 'TARGET SELESAI', sortValue: (r) => r.target_selesai || r.target_ket || '', render: (r) => <WipTargetCell row={r} /> },
-    { key: 'detail_progres', label: 'DETAIL POSISI', align: 'left', truncate: 190 },
+    { key: 'detail_progres', label: 'PROGRES', align: 'left', truncate: 190 },
     { key: 'pic', label: 'PIC', align: 'left', truncate: 150 },
     { key: 'bm_diusulkan', label: 'USUL BM', sortValue: (r) => (r.bm_diusulkan ? 1 : 0), render: (r) => (r.bm_diusulkan ? <span className="wip-usul-cell">V</span> : <span className="wip-part dash">-</span>) },
     { key: 'status_cover', label: 'PELAPIS/COVER', render: (r) => <WipPartBadge value={r.status_cover} off={!r.bm_diusulkan} /> },
