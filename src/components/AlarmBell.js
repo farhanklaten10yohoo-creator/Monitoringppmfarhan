@@ -41,11 +41,11 @@ function evalAlarm(a, info, today) {
 
 function friendlyErr(e) {
   const msg = e?.message || '';
+  if (e?.code === '42703' || e?.code === 'PGRST204' || /remind_from/i.test(msg)) {
+    return 'Kolom jadwal baru (remind_from) belum ditambahkan di Supabase. Jalankan ulang supabase/alarm.sql di Supabase SQL Editor.';
+  }
   if (e?.code === '42P01' || e?.code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) {
     return 'Tabel alarm belum dibuat. Jalankan file supabase/alarm.sql di Supabase (SQL Editor).';
-  }
-  if (e?.code === '42703' || /remind_from/i.test(msg)) {
-    return 'Kolom jadwal baru (remind_from) belum ada. Jalankan ulang file supabase/alarm.sql di Supabase (SQL Editor).';
   }
   return msg || 'Terjadi kesalahan.';
 }

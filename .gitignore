@@ -1,3 +1,6 @@
 node_modules
 .next
 .env.local
+mulai-lan.bat
+mulai-lan-senyap.vbs
+henti-lan.bat
